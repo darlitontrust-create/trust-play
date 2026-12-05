@@ -47,7 +47,7 @@ Enquanto o `firebase-config.js` não for preenchido, o app abre em **modo demons
 3. Comece em **modo de produção**.
 4. Abra a aba **Regras**, apague o conteúdo, cole o conteúdo de **`firestore.rules`** e clique em **Publicar**.
 
-Pronto: cada jogador ganha um documento `users/{uid}` com XP, nível, moedas, conquistas, itens, missões e histórico.
+Pronto: cada jogador ganha um documento `users/{uid}` com XP, nível, moedas, conquistas, itens, missões e histórico, e um registro público `ranking/{uid}` (nome, avatar e XP) usado no ranking.
 
 ## Passo 4 — Publicar no GitHub Pages
 
@@ -101,8 +101,8 @@ Ao enviar uma versão nova do `index.html`, abra o `sw.js` e aumente a versão (
 
 No **Perfil → Conta e dados**:
 
-- **Limpar progresso** — zera XP, nível, moedas, conquistas, itens e histórico. A conta continua ativa. (Pede para digitar `LIMPAR`.)
-- **Apagar conta** — apaga o documento `users/{uid}` do Firestore **e** remove o usuário do Firebase Authentication. (Pede para digitar `APAGAR`.)
+- **Limpar progresso** — zera XP, nível, moedas, conquistas, itens e histórico e tira o jogador do ranking. A conta continua ativa. (Pede para digitar `LIMPAR`.)
+- **Apagar conta** — apaga os documentos `users/{uid}` e `ranking/{uid}` do Firestore **e** remove o usuário do Firebase Authentication. (Pede para digitar `APAGAR`.)
   - Se o login for antigo, o Google pede para entrar de novo antes de apagar — é uma proteção do Firebase.
 
 ## Testar no seu computador
@@ -132,4 +132,4 @@ O site fica em `https://SEU-PROJETO.web.app` (esse domínio já vem autorizado n
 
 - **Posso deixar as chaves do `firebase-config.js` públicas no GitHub?** Sim. Elas só identificam o projeto; quem protege os dados são as regras do Firestore, que só deixam cada pessoa acessar o próprio documento.
 - **Quanto custa?** O plano gratuito (Spark) cobre login com Google e uma cota diária de leituras e gravações no Firestore, suficiente para validação e para começar com usuários reais. Confira os limites atuais na página de preços do Firebase.
-- **O ranking usa dados reais?** Ainda não: os outros jogadores do ranking são exemplos. O próximo passo seria uma coleção pública (ex.: `ranking/{uid}`) com nome, avatar e XP.
+- **Como funciona o ranking?** Só com jogadores reais. Cada jogador tem um registro público em `ranking/{uid}` com nome, avatar e XP (total, do dia, da semana e do mês) — nunca o e-mail. Quem **limpa o progresso** sai do ranking até pontuar de novo; quem **apaga a conta** sai de vez. Ao atualizar o app, lembre de **publicar de novo as regras** (`firestore.rules`), que agora incluem a coleção `ranking`.

@@ -328,6 +328,7 @@ nav.bot{display:none}
 .gain{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .fb{min-height:24px;font-weight:800}
 .bonus{margin-left:8px;font-size:13px;font-weight:800;color:#fff;background:var(--ok);border-radius:999px;padding:2px 10px;animation:pop .4s}
+.slots,.pool{touch-action:none;user-select:none;-webkit-user-select:none}.tile.ghost{background:var(--gold);color:#1b1200;transform:scale(1.15) rotate(-5deg);box-shadow:0 12px 24px rgba(0,0,0,.3);border:0;display:grid;place-items:center;font-family:'Baloo 2',sans-serif;font-weight:800;border-radius:9px}.slots .tile.hov{outline:3px dashed var(--blue);outline-offset:3px}
 .slots .tile.f.ok{background:var(--ok);color:#fff;box-shadow:0 4px 0 #0b8a62}.slots .tile.f.bad{background:var(--bad);color:#fff;box-shadow:0 4px 0 #b91c1c}
 .wc{position:relative}.wc.g::after,.wc.y::after,.wc.n::after{position:absolute;top:2px;right:4px;font:800 11px/1 Nunito,sans-serif}.wc.g::after{content:"✓"}.wc.y::after{content:"↔"}.wc.n::after{content:"✕";opacity:.7}
 @keyframes flip{0%{transform:rotateX(90deg)}100%{transform:none}}
@@ -478,8 +479,8 @@ const ODD=[
 const setFor=(arr,n,lv)=>{const s=((lv-1)*n)%arr.length;return Array.from({length:n},(_,k)=>arr[(s+k)%arr.length])};
 const INFO={
  quiz:{how:['Leia a pergunta e toque em uma das 4 alternativas.','Cada pergunta tem 20 s. O tempo que sobrar passa para a próxima como bônus.','No final, você vê o resumo com a explicação de cada resposta.'],tip:'Na dúvida, elimine primeiro as alternativas absurdas.',meta:lv=>'5 perguntas novas · 20 s por pergunta + bônus'},
- hidden:{how:['Descubra a palavra secreta de 5 letras em até 6 tentativas.','Cada letra recebe uma marca: ✓ verde = lugar certo, ↔ amarelo = existe em outra posição, ✕ cinza = não existe.','Use ✓ para enviar e ⌫ para apagar. O botão de dica revela pistas.'],tip:'Comece com palavras que tenham várias vogais diferentes.',meta:lv=>`Palavra nova · tema: ${HIDDEN[(lv-1)%HIDDEN.length].c}`},
- ana:{how:['As letras de uma palavra estão embaralhadas.','Toque nas letras na ordem certa; toque num espaço preenchido para desfazer.','Cada palavra tem 45 s; o tempo que sobra passa para a próxima. Verde = letra no lugar certo, vermelho = lugar errado.'],tip:'Procure sílabas conhecidas, como -ÇÃO, -ADE, PR-, -RA.',meta:lv=>{const w=setFor(ANA,5,lv);return `5 palavras novas · ${w[0].length} a ${w[4].length} letras`}},
+ hidden:{how:['Descubra a palavra secreta de 5 letras em até 6 tentativas.','Cada letra é marcada assim que você digita: ✓ verde = lugar certo, ↔ amarelo = existe em outra posição, ✕ cinza = não existe.','Use ✓ para enviar e ⌫ para apagar. O botão de dica revela pistas.'],tip:'Comece com palavras que tenham várias vogais diferentes.',meta:lv=>`Palavra nova · tema: ${HIDDEN[(lv-1)%HIDDEN.length].c}`},
+ ana:{how:['As letras de uma palavra estão embaralhadas. Toque nelas ou arraste cada uma para o espaço que quiser.','Toque nas letras na ordem certa; toque num espaço preenchido para desfazer.','Cada palavra tem 45 s; o tempo que sobra passa para a próxima. Verde = letra no lugar certo, vermelho = lugar errado.'],tip:'Procure sílabas conhecidas, como -ÇÃO, -ADE, PR-, -RA.',meta:lv=>{const w=setFor(ANA,5,lv);return `5 palavras novas · ${w[0].length} a ${w[4].length} letras`}},
  hunt:{how:['Encontre na grade as palavras da lista.','Segure e arraste o dedo sobre a palavra — ou toque na primeira e na última letra.','Cada palavra encontrada ganha uma cor. Elas podem estar na horizontal, vertical, diagonal e até de trás para frente.'],tip:'Procure primeiro as letras raras, como Z, X ou K.',meta:lv=>`Tema: ${HUNT[(lv-1)%HUNT.length][0]} · ${Math.floor(Math.max(140,240-(lv-1)*20)/60)} min ${Math.max(140,240-(lv-1)*20)%60?Math.max(140,240-(lv-1)*20)%60+' s':''}`},
  fill:{how:['Algumas letras da palavra viraram _.','Digite a palavra completa e confirme.','Acentos não importam: CAMINHAO vale como CAMINHÃO.'],tip:'Leia em voz alta: o som ajuda a completar.',meta:lv=>`6 palavras novas${lv>=3?' · mais letras escondidas':''}`},
  flash:{how:['Resolva o máximo de contas em 30 segundos.','Toque no resultado certo entre as 3 opções.','Bata a meta de acertos para vencer.'],tip:'Não pare para conferir: errar não tira pontos.',meta:lv=>`Meta: ${4+lv} acertos em 30 s`},
@@ -534,7 +535,7 @@ function avBox(o){const s=o.size||64,a=AVS[o.av]||AVS.ini,f=FRS[o.fr]||FRS.f0,x=
  return `<span class="avw" style="--s:${s}px"><span class="avc" style="background:${o.bg||'#2563EB'}">${a.s?'':`<b>${esc(initials(o.name))}</b>`}${a.s||x?`<svg viewBox="0 0 100 100" aria-hidden="true">${a.s||''}${x}</svg>`:''}</span><svg class="frm" viewBox="0 0 140 140" aria-hidden="true">${f.s}</svg></span>`}
 const myAv=(size,over={})=>avBox(Object.assign({av:S.av,fr:S.fr,bg:S.color,acc:S.acc,name:S.name,size},over));
 const BOOST=[{id:'b1',n:'Boost XP 2×',d:'Dobra o XP das próximas 3 partidas',p:50,k:'boost',i:'bolt'},{id:'b2',n:'Pacote de 5 dicas',d:'Use nos jogos de palavras',p:30,k:'hints',i:'bulb'}];
-const BOTS=['Ana Souza','Lucas Lima','Beatriz Rocha','Pedro Alves','Júlia Costa','Rafael Nunes','Camila Dias','Gabriel Melo','Larissa Freitas','Mateus Ramos','Sofia Prado','Thiago Pires','Marina Teles','Diego Moura'];
+const BOTS_EXEMPLO=['Ana Souza','Lucas Lima','Beatriz Rocha','Pedro Alves','Júlia Costa','Rafael Nunes','Camila Dias','Gabriel Melo','Larissa Freitas','Mateus Ramos','Sofia Prado','Thiago Pires','Marina Teles','Diego Moura'];
 
 /* ---------- estado ---------- */
 const BLANK={name:'',email:'',xp:0,coins:50,streak:0,last:'',hints:3,boost:0,color:'#2563EB',av:'coruja',fr:'f0',acc:'none',owned:['c1','f0','ini','coruja','none','oculos'],ach:[],prog:{},st:{played:0,wins:0,correct:0,hunt:0,ana:0},hist:[],daily:{},weekly:{}};
@@ -548,8 +549,12 @@ const LKEY=()=>'trustplay:'+(UID||'local');
 function setSync(t){SYNC=t;const el=$('#syncTxt');if(el)el.textContent=t}
 function save(){if(!S)return;try{localStorage.setItem(LKEY(),JSON.stringify(S))}catch(e){}
  if(MODE==='cloud'&&UID&&CLOUD){clearTimeout(save.t);setSync('Salvando…');save.t=setTimeout(flush,800)}}
-async function flush(){clearTimeout(save.t);if(!(MODE==='cloud'&&UID&&CLOUD&&S))return;try{await CLOUD.save(UID,JSON.parse(JSON.stringify(S)));setSync('Progresso salvo na sua conta Google ✓')}catch(e){setSync('Sem conexão — salvo neste aparelho, sincroniza depois');console.warn(e)}}
+const rankDoc=()=>({name:(S.name||'Jogador').slice(0,40),av:S.av,fr:S.fr,acc:S.acc,bg:S.color,xp:S.xp,lvl:lvl(S.xp),dk:(S.px&&S.px.d&&S.px.d.k)||'',dx:(S.px&&S.px.d&&S.px.d.x)||0,wk:(S.px&&S.px.w&&S.px.w.k)||'',wx:(S.px&&S.px.w&&S.px.w.x)||0,mk:(S.px&&S.px.m&&S.px.m.k)||'',mx:(S.px&&S.px.m&&S.px.m.x)||0});
+async function syncRank(){if(!(MODE==='cloud'&&UID&&CLOUD&&S))return;try{if(S.xp>0){const d=rankDoc(),j=JSON.stringify(d);if(j!==syncRank.last){await CLOUD.saveRank(UID,d);syncRank.last=j;RK={}}}else if(syncRank.last!=='none'){await CLOUD.delRank(UID);syncRank.last='none';RK={}}}catch(e){console.warn('ranking',e)}}
+async function flush(){clearTimeout(save.t);if(!(MODE==='cloud'&&UID&&CLOUD&&S))return;try{await CLOUD.save(UID,JSON.parse(JSON.stringify(S)));setSync('Progresso salvo na sua conta Google ✓');syncRank()}catch(e){setSync('Sem conexão — salvo neste aparelho, sincroniza depois');console.warn(e)}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+function addXP(n){S.xp+=n;const d=today(),w=String(weekKey()),m=d.slice(0,7);S.px=S.px&&typeof S.px==='object'?S.px:{};[['d',d],['w',w],['m',m]].forEach(([p,k])=>{if(!S.px[p]||S.px[p].k!==k)S.px[p]={k,x:0};S.px[p].x+=n})}
+const pxOf=(p,k)=>S.px&&S.px[p]&&S.px[p].k===k?S.px[p].x:0;
 function loadLocal(){try{return JSON.parse(localStorage.getItem(LKEY())||'null')}catch(e){return null}}
 function normalize(v){const x=Object.assign(structuredClone(BLANK),v||{});if(!x.av)x.av='coruja';if(!x.fr)x.fr='f0';if(!x.acc)x.acc='none';['ini','coruja','f0','c1','none','oculos'].forEach(k=>{if(!x.owned.includes(k))x.owned.push(k)});return x}
 /* ---------- sons (sintetizados, sem arquivos) ---------- */
@@ -641,7 +646,7 @@ function googleChooser(){
 function enter(){
  const t=today();
  if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);const yk=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
-  S.streak=S.last===yk?S.streak+1:1;S.last=t;S.xp+=20;const c0=S.coins;S.coins+=10;setTimeout(()=>coinFx(c0,10),700);
+  S.streak=S.last===yk?S.streak+1:1;S.last=t;addXP(20);const c0=S.coins;S.coins+=10;setTimeout(()=>coinFx(c0,10),700);
   setTimeout(()=>toast(`Bônus diário: +20 XP e +10 moedas · ${S.streak} ${S.streak>1?'dias':'dia'} seguidos`,'flame'),400);
   if([3,7,15,30,100].includes(S.streak)){const c1=S.coins;S.coins+=S.streak*5;setTimeout(()=>{snd('win');setTimeout(()=>coinFx(c1,S.streak*5),1600);toast(`Sequência de ${S.streak} dias! +${S.streak*5} moedas`,'flame')},1600)}
   if(S.streak>=7)unlock('week');save()}
@@ -653,7 +658,7 @@ function enter(){
 const NAV=[['home','Início','home'],['games','Jogos','play'],['rank','Ranking','trophy'],['shop','Loja','bag'],['prof','Perfil','user']];
 const navHtml=NAV.map(([k,l,i])=>`<button class="nv" data-go="${k}">${ic(i)}<span>${l}</span></button>`).join('');
 $('#sidenav').insertAdjacentHTML('beforeend',navHtml);$('#botnav').innerHTML=navHtml;
-function go(k){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+k));document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.go===k));
+function go(k){if(k==='rank'&&S)setTimeout(()=>renderRank(true),0);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+k));document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.go===k));
  if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 
@@ -688,21 +693,31 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-claim]');i
 function gameCard(g){const L=lvl(S.xp),lk=L<g.lv;const P=(S.prog||{})[g.id]||{done:0,stars:{}},st=Object.values(P.stars||{}).reduce((a,b)=>a+b,0);
  return `<button class="gc ${lk?'lk':''}" style="background:${g.c}" data-game="${g.id}">${lk?`<span class="lkb">${ic('lock')} Nível ${g.lv}</span>`:''}<span class="gi" aria-hidden="true">${g.e}</span><div><h3>${g.n}</h3><p>${g.d}</p></div>${P.done?`<span class="prog">${ic('check')} ${P.done} ${P.done>1?'desafios concluídos':'desafio concluído'} · <svg class="ic"><use href="#i-star"/></svg>${st}</span>`:''}<div class="meta"><span>Desafio ${P.done+1}</span><span>Jogar →</span></div></button>`}
 function renderGames(){$('#allG').innerHTML=GAMES.map(gameCard).join('');$('#quickG').innerHTML=GAMES.slice(0,4).map(gameCard).join('')}
-let RP='Semanal',RF='Global';
-function renderRank(){
- $('#rkPer').innerHTML=['Diário','Semanal','Mensal','Global'].map(p=>`<button class="chip ${p===RP?'on':''}" data-rp="${p}">${p}</button>`).join('');
- $('#rkFil').innerHTML=['Global','Amigos','Escola','Turma','Empresa','País'].map(p=>`<button class="chip ${p===RF?'on':''}" data-rf="${p}">${p}</button>`).join('');
- const mult={Diário:.08,Semanal:.35,Mensal:1,Global:3}[RP],seed=(RP+RF).length;
- let list=BOTS.slice(0,RF==='Amigos'?6:RF==='Turma'?9:14).map((n,i)=>({n,xp:Math.round(((i*37+seed*13)%97+20)*40*mult),c:COLORS[i%8],av:Object.keys(AVS)[1+i%(Object.keys(AVS).length-1)],fr:['f0','f0','ramos','f0','estrelas','f0','louros'][i%7],acc:['none','oculos','bone','none','fone','laco','formatura'][i%7]}));
- const mine=Math.round(S.xp*({Diário:.3,Semanal:.6,Mensal:.9,Global:1}[RP]));list.push({n:S.name,xp:mine,c:S.color,av:S.av,fr:S.fr,acc:S.acc,me:1});
- list.sort((a,b)=>b.xp-a.xp);const myPos=list.findIndex(x=>x.me)+1;
- if(myPos<=100&&RF==='Global'&&RP==='Global')unlock('top100');
+let RP='Semanal',RK={};
+const safeId=(o,id,d)=>Object.prototype.hasOwnProperty.call(o,id)?id:d,safeBg=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#2563EB';
+const PER={Diário:{f:'dk',k:()=>today(),sc:'dx',p:'d'},Semanal:{f:'wk',k:()=>String(weekKey()),sc:'wx',p:'w'},Mensal:{f:'mk',k:()=>today().slice(0,7),sc:'mx',p:'m'},Global:{sc:'xp'}};
+async function renderRank(force){
+ $('#rkPer').innerHTML=Object.keys(PER).map(p=>`<button class="chip ${p===RP?'on':''}" data-rp="${p}">${p}</button>`).join('');
+ $('#rkFil').innerHTML=`<span class="small">${MODE==='cloud'?'Só jogadores reais do Trust Play. Seu nome e avatar aparecem aqui quando você ganha XP.':'Modo demonstração: o ranking mostra só você. Com o Firebase configurado, aparecem os jogadores reais.'}</span>`;
+ const per=PER[RP],myScore=per.p?pxOf(per.p,per.k()):S.xp,me={id:UID||'me',n:S.name,av:S.av,fr:S.fr,acc:S.acc,c:S.color,xp:S.xp,s:myScore,me:1};
+ let rows=[],myPos=null;
+ if(MODE==='cloud'){const vis=$('#v-rank').classList.contains('on'),c=RK[RP];
+  if(!c||Date.now()-c.t>60000){if(!force&&!vis){return}$('#rkList').innerHTML='<div class="card small">Carregando ranking…</div>';$('#podium').innerHTML='';
+   try{const raw=per.f?await CLOUD.byKey(per.f,per.k(),300):await CLOUD.topXp(100);RK[RP]={t:Date.now(),raw}}catch(e){console.warn(e);$('#rkList').innerHTML='<div class="card">Não foi possível carregar o ranking agora. <button class="btn ghost" data-rp="'+RP+'">Tentar de novo</button></div>';return}}
+  rows=RK[RP].raw.filter(r=>r.id!==UID).map(r=>({id:r.id,n:String(r.name||'Jogador').slice(0,40),av:safeId(AVS,r.av,'ini'),fr:safeId(FRS,r.fr,'f0'),acc:safeId(ACC,r.acc,'none'),c:safeBg(r.bg),xp:+r.xp||0,s:+r[per.sc]||0}))}
+ if(myScore>0)rows.push(me);rows=rows.filter(r=>r.s>0).sort((a,b)=>b.s-a.s).slice(0,100);
+ myPos=rows.findIndex(r=>r.me)+1||null;
+ if(RP==='Global'&&MODE==='cloud'&&!myPos&&S.xp>0){try{myPos=await CLOUD.rankPos(S.xp)}catch(e){}}
+ if(RP==='Global'&&myPos&&myPos<=100&&MODE==='cloud')unlock('top100');
  const av=(p,sz=44)=>avBox({av:p.av,fr:p.fr,acc:p.acc,bg:p.c,name:p.n,size:sz});
- const top=list.slice(0,3),ord=[1,0,2],hh=[120,90,70],cc=['#F59E0B','#94a3b8','#c2410c'];
+ if(!rows.length){$('#podium').innerHTML='';$('#rkList').innerHTML=`<div class="card" style="text-align:center"><b>Ninguém pontuou ${RP==='Global'?'ainda':RP==='Diário'?'hoje':RP==='Semanal'?'nesta semana':'neste mês'}.</b><p class="small" style="margin:6px 0 0">Jogue uma partida e seja o primeiro do ranking!</p></div>`;return}
+ const top=rows.slice(0,3),ord=[1,0,2],hh=[120,90,70],cc=['#F59E0B','#94a3b8','#c2410c'];
  $('#podium').innerHTML=ord.map(i=>top[i]?`<div class="pd">${av(top[i],i===0?64:54)}<b>${esc(top[i].n.split(' ')[0])}</b><div class="blk" style="height:${hh[i]}px;background:${cc[i]}">${i+1}</div></div>`:'').join('');
- $('#rkList').innerHTML=list.map((p,i)=>`<div class="rr ${p.me?'me2':''}"><span class="pos">${i+1}</span>${av(p)}<div><b>${esc(p.n)}${p.me?' (você)':''}</b><span class="small">Nível ${lvl(p.xp)} · ${tier(lvl(p.xp))}</span></div><span class="xp">${p.xp.toLocaleString('pt-BR')} XP</span></div>`).join('');
+ $('#rkList').innerHTML=rows.map((p,i)=>`<div class="rr ${p.me?'me2':''}"><span class="pos">${i+1}</span>${av(p)}<div><b>${esc(p.n)}${p.me?' (você)':''}</b><span class="small">Nível ${lvl(p.xp)} · ${tier(lvl(p.xp))}</span></div><span class="xp">${p.s.toLocaleString('pt-BR')} XP</span></div>`).join('')
+  +(myScore>0&&!rows.some(r=>r.me)&&myPos?`<div class="rr me2"><span class="pos">${myPos}</span>${av(me)}<div><b>${esc(S.name)} (você)</b><span class="small">Nível ${lvl(S.xp)}</span></div><span class="xp">${myScore.toLocaleString('pt-BR')} XP</span></div>`:'')
+  +(myScore<=0?`<div class="card small" style="text-align:center">Você ainda não pontuou ${RP==='Global'?'':RP==='Diário'?'hoje':RP==='Semanal'?'nesta semana':'neste mês'} — jogue para entrar no ranking.</div>`:'');
 }
-document.addEventListener('click',e=>{const a=e.target.closest('[data-rp]'),b=e.target.closest('[data-rf]');if(a){RP=a.dataset.rp;renderRank()}if(b){RF=b.dataset.rf;renderRank()}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-rp]');if(a){RP=a.dataset.rp;renderRank(true)}});
 let ST='Avatares';
 const SHOPTABS={Avatares:()=>Object.entries(AVS).map(([id,a])=>({id,n:a.n,p:a.p,k:'av'})),Molduras:()=>Object.entries(FRS).map(([id,f])=>({id,n:f.n,p:f.p,k:'fr'})),Acessórios:()=>Object.entries(ACC).map(([id,a])=>({id,n:a.n,p:a.p,k:'acc'})),Fundos:()=>BGS.map(([id,n,v,p])=>({id,n,p,k:'bg',v})),Boosters:()=>BOOST};
 function renderShop(){
@@ -746,7 +761,7 @@ function confirmBox(title,text,word,label,fn){$('#mBody').classList.remove('ed')
  $('#modal').classList.add('on');$('#cfIn').focus();$('#cfNo').onclick=()=>$('#modal').classList.remove('on');
  $('#cfIn').oninput=e=>{$('#cfYes').disabled=norm(e.target.value)!==word};
  $('#cfYes').onclick=async()=>{$('#cfYes').disabled=true;$('#cfYes').textContent='Aguarde…';try{await fn();$('#modal').classList.remove('on')}catch(e){console.warn(e);$('#cfYes').disabled=false;$('#cfYes').textContent=label;toast('Não foi possível concluir: '+(e.code||e.message),'x')}}}
-async function resetProgress(){const keep={name:S.name,email:S.email};S=normalize(keep);S.last=today();save();await flush();renderAll();go('home');toast('Progresso limpo. Bom recomeço!','check')}
+async function resetProgress(){const keep={name:S.name,email:S.email};S=normalize(keep);S.last=today();RK={};save();await flush();await syncRank();renderAll();go('home');toast('Progresso limpo. Bom recomeço!','check')}
 async function deleteAccount(){
  if(MODE==='cloud'){await CLOUD.deleteAccount()}  /* apaga users/{uid} no Firestore e o usuário no Authentication */
  try{localStorage.removeItem(LKEY())}catch(e){}
@@ -775,19 +790,19 @@ function unlock(id){if(S.ach.includes(id))return;S.ach.push(id);const a=ACH.find
 let G=null,TM=null;
 const stage=$('#stage');const setBar=p=>$('#pBar').style.width=p+'%';
 function stopT(){clearInterval(TM);TM=null}
-function close(){stopT();document.onkeydown=null;$('#play').classList.remove('on');G=null;renderAll()}
+function close(){stage.onpointerdown=stage.onpointermove=stage.onpointerup=stage.onpointercancel=null;stopT();document.onkeydown=null;$('#play').classList.remove('on');G=null;renderAll()}
 $('#pClose').onclick=close;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(!b)return;const g=GAMES.find(x=>x.id===b.dataset.game);
  if(lvl(S.xp)<g.lv){toast(`${g.n} libera no nível ${g.lv}`,'lock');return}
  if(!ENGINES[g.id]){toast(`${g.n}: chega na próxima versão do protótipo`,'bulb');return}
  start(g)});
-function start(g,lv){stopT();document.onkeydown=null;stage.onclick=null;const P=S.prog[g.id]||{done:0};G={g,score:0,max:0,lv:lv||P.done+1};$('#pTitle').textContent=`${g.n} · Desafio ${G.lv}`;setBar(0);$('#play').classList.add('on');snd('intro');
+function start(g,lv){stopT();document.onkeydown=null;stage.onclick=stage.onpointerdown=stage.onpointermove=stage.onpointerup=stage.onpointercancel=null;const P=S.prog[g.id]||{done:0};G={g,score:0,max:0,lv:lv||P.done+1};$('#pTitle').textContent=`${g.n} · Desafio ${G.lv}`;setBar(0);$('#play').classList.add('on');snd('intro');
  const I=INFO[g.id];stage.innerHTML=`<div class="intro"><div class="ib" style="background:${g.c}"><span class="gi big" aria-hidden="true">${g.e}</span><span class="lvb">Desafio ${G.lv}</span></div>
  <h2>${g.n}</h2><p class="meta">${esc(I.meta(G.lv))}</p><div class="how"><h3>Como jogar</h3><ol>${I.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div><div class="tip">${ic('bulb')}<span><b>Dica:</b> ${esc(I.tip)}</span></div>
  <button class="btn ok go" id="goBtn">${ic('start')} Começar</button></div>`;$('#goBtn').focus();$('#goBtn').onclick=()=>{stage.innerHTML='';ENGINES[g.id]()}}
-function finish(score,max,extra=0,o={}){stopT();stage.onclick=null;document.onkeydown=null;const g=G.g,ratio=max?score/max:0,win=o.win!==undefined?o.win:ratio>=.5;let stars=o.stars!==undefined?o.stars:ratio>=.9?3:ratio>=.6?2:ratio>0?1:0;if(win&&stars<1)stars=1;if(!win)stars=Math.min(stars,1);const a0=[...S.ach];
+function finish(score,max,extra=0,o={}){stopT();stage.onclick=stage.onpointerdown=stage.onpointermove=stage.onpointerup=stage.onpointercancel=null;document.onkeydown=null;const g=G.g,ratio=max?score/max:0,win=o.win!==undefined?o.win:ratio>=.5;let stars=o.stars!==undefined?o.stars:ratio>=.9?3:ratio>=.6?2:ratio>0?1:0;if(win&&stars<1)stars=1;if(!win)stars=Math.min(stars,1);const a0=[...S.ach];
  let xp=score*10+extra+stars*5,coins=score*2+stars*3;const b=S.boost>0;if(b){xp*=2;S.boost--}
- const L0=lvl(S.xp);S.xp+=xp;S.coins+=coins;S.st.played++;S.st.correct+=score;if(win)S.st.wins++;
+ const L0=lvl(S.xp);addXP(xp);S.coins+=coins;S.st.played++;S.st.correct+=score;if(win)S.st.wins++;
  dState();S.daily.played++;S.daily.xp+=xp;if(g.id==='hunt'&&score===max){S.daily.hunt++;S.st.hunt++}if(g.id==='ana')S.st.ana+=score;
  const d=new Date();S.hist.unshift({g:g.id,lv:G.lv,win,d:d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),s:score,m:max,xp});S.hist=S.hist.slice(0,30);
  const P=S.prog[g.id]=S.prog[g.id]||{done:0,stars:{}};const firstClear=win&&G.lv>P.done;if(win){P.done=Math.max(P.done,G.lv);P.stars[G.lv]=Math.max(P.stars[G.lv]||0,stars);unlock('first');unlock('w_'+g.id);if(P.done>=5)unlock('d5_'+g.id)}if(S.st.hunt>=3)unlock('hunter');if(S.st.ana>=10)unlock('anamaster');if(g.id==='quiz'&&score===5)unlock('quizexp');if(lvl(S.xp)>=61)unlock('legend');
@@ -818,21 +833,33 @@ quiz(){const qs=setFor(QUIZ,5,G.lv),log=[];let i=0,sc=0,carry=0,left=0;
   timer(T,t=>{left=t;const e=$('#tt');if(e)e.textContent=t+' s'},()=>pick(-1))};show()},
 
 ana(){const words=setFor(ANA,5,G.lv);let i=0,sc=0,bonus=0,carry=0;
- const show=()=>{if(i>=5)return finish(sc,5,bonus);const w=words[i];let sh;do{sh=shuffle([...w])}while(sh.join('')===w);let pick=[];setBar(i/5*100);
-  stage.innerHTML=`<span class="pill">Palavra ${i+1}/5 · ${w.length} letras</span><div class="timer">${ic('bolt')}<span id="tt"></span>${carry?`<span class="bonus">+${carry} s de bônus</span>`:''}</div><div class="slots" id="sl"></div><div class="pool" id="pl"></div><div class="fb" id="fb"></div><div class="row2"><button class="btn ghost" id="clr">Limpar</button><button class="btn ghost" id="hint">${ic('bulb')} Dica (${S.hints})</button><button class="btn ghost" id="skip">Pular</button></div>`;
+ const show=()=>{if(i>=5)return finish(sc,5,bonus);const w=words[i];let sh;do{sh=shuffle([...w])}while(sh.join('')===w);let pos=Array(w.length).fill(null),solved=false;setBar(i/5*100);
+  stage.innerHTML=`<span class="pill">Palavra ${i+1}/5 · ${w.length} letras</span><div class="timer">${ic('bolt')}<span id="tt"></span>${carry?`<span class="bonus">+${carry} s de bônus</span>`:''}</div><div class="slots" id="sl"></div><div class="pool" id="pl"></div><span class="small">Toque nas letras ou arraste para o espaço que quiser</span><div class="fb" id="fb"></div><div class="row2"><button class="btn ghost" id="clr">Limpar</button><button class="btn ghost" id="hint">${ic('bulb')} Dica (${S.hints})</button><button class="btn ghost" id="skip">Pular</button></div>`;
   const tw=Math.max(26,Math.min(46,Math.floor((stage.clientWidth-(w.length-1)*6)/w.length)));$('#sl').style.setProperty('--tw',tw+'px');$('#pl').style.setProperty('--tw',tw+'px');
   const T=45+carry;let left=T;
-  const draw=()=>{$('#sl').innerHTML=[...w].map((_,k)=>`<button class="tile ${pick[k]!=null?'f '+(sh[pick[k]]===w[k]?'ok':'bad'):''}" data-s="${k}">${pick[k]!=null?sh[pick[k]]:''}</button>`).join('');$('#pl').innerHTML=sh.map((c,k)=>`<button class="tile ${pick.includes(k)?'used':''}" data-p="${k}">${c}</button>`).join('');
-   if(pick.length===w.length){const g=pick.map(k=>sh[k]).join('');if(g===w){stopT();snd('ok');sc++;bonus+=Math.max(0,left);carry=Math.max(0,left);$('#fb').textContent=i<4?`Isso! ${carry} s vão para a próxima palavra`:`Isso! +${carry} de bônus`;$('#fb').style.color='var(--ok)';setTimeout(()=>{i++;show()},900)}else{snd('no');$('#fb').textContent='Ainda não…';$('#fb').style.color='var(--bad)'}}};
-  stage.onclick=e=>{const p=e.target.closest('[data-p]'),s=e.target.closest('[data-s]');if(p&&!pick.includes(+p.dataset.p)&&pick.length<w.length){pick.push(+p.dataset.p);draw()}if(s&&pick[s.dataset.s]!=null){pick=pick.slice(0,+s.dataset.s);draw()}};
-  $('#clr').onclick=()=>{pick=[];$('#fb').textContent='';draw()};$('#skip').onclick=()=>{stopT();carry=0;i++;show()};
-  $('#hint').onclick=()=>{if(!useHint())return;const n=pick.length;pick=[];for(let k=0;k<=Math.min(n,w.length-1);k++){const idx=sh.findIndex((c,j)=>c===w[k]&&!pick.includes(j));pick.push(idx)}$('#hint').innerHTML=ic('bulb')+` Dica (${S.hints})`;draw()};
-  draw();timer(T,t=>{left=t;const e=$('#tt');if(e)e.textContent=t+' s'},()=>{snd('no');carry=0;$('#fb').textContent='Era: '+w;setTimeout(()=>{i++;show()},1200)})};show()},
+  const draw=()=>{$('#sl').innerHTML=pos.map((pk,k)=>`<button class="tile ${pk!=null?'f '+(sh[pk]===w[k]?'ok':'bad'):''}" data-s="${k}">${pk!=null?sh[pk]:''}</button>`).join('');
+   $('#pl').innerHTML=sh.map((c,k)=>`<button class="tile ${pos.includes(k)?'used':''}" data-p="${k}">${c}</button>`).join('');
+   if(!solved&&pos.every(x=>x!=null)){if(pos.map(k=>sh[k]).join('')===w){solved=true;stopT();snd('ok');sc++;bonus+=Math.max(0,left);carry=Math.max(0,left);$('#fb').textContent=i<4?`Isso! ${carry} s vão para a próxima palavra`:`Isso! +${carry} de bônus`;$('#fb').style.color='var(--ok)';setTimeout(()=>{i++;show()},900)}else{snd('no');$('#fb').textContent='Ainda não… arraste as letras vermelhas para outro lugar';$('#fb').style.color='var(--bad)'}}
+   else if(!solved)$('#fb').textContent=''};
+  let drag=null;
+  stage.onpointerdown=e=>{const t=e.target.closest('#pl .tile:not(.used),#sl .tile.f');if(!t||solved)return;e.preventDefault();
+   drag={el:t,x:e.clientX,y:e.clientY,moved:false,from:t.dataset.s!=null?+t.dataset.s:null};drag.pk=drag.from!=null?pos[drag.from]:+t.dataset.p;try{stage.setPointerCapture(e.pointerId)}catch(_){}};
+  stage.onpointermove=e=>{if(!drag)return;if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.moved=true;const r=drag.el.getBoundingClientRect(),g=drag.el.cloneNode(true);g.className='tile ghost';g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;font-size:${getComputedStyle(drag.el).fontSize};z-index:60;pointer-events:none;margin:0`;document.body.append(g);drag.gh=g;drag.ox=drag.x-r.left;drag.oy=drag.y-r.top;drag.el.style.opacity='.25'}
+   drag.gh.style.left=(e.clientX-drag.ox)+'px';drag.gh.style.top=(e.clientY-drag.oy)+'px';const o=document.elementFromPoint(e.clientX,e.clientY),s=o&&o.closest&&o.closest('#sl [data-s]');document.querySelectorAll('#sl .tile').forEach(x=>x.classList.toggle('hov',x===s))};
+  stage.onpointerup=e=>{if(!drag)return;const d=drag;drag=null;if(d.gh)d.gh.remove();d.el.style.opacity='';
+   if(!d.moved){if(d.from!=null)pos[d.from]=null;else{const em=pos.indexOf(null);if(em>=0)pos[em]=d.pk}draw();return}
+   const o=document.elementFromPoint(e.clientX,e.clientY),s=o&&o.closest&&o.closest('#sl [data-s]');
+   if(s){const slot=+s.dataset.s,other=pos[slot];pos[slot]=d.pk;if(d.from!=null&&d.from!==slot)pos[d.from]=other}else if(d.from!=null)pos[d.from]=null;
+   draw()};
+  stage.onpointercancel=()=>{if(drag){if(drag.gh)drag.gh.remove();drag.el.style.opacity='';drag=null;draw()}};
+  $('#clr').onclick=()=>{pos.fill(null);draw()};$('#skip').onclick=()=>{stopT();carry=0;i++;show()};
+  $('#hint').onclick=()=>{const k=pos.findIndex((pk,j)=>pk==null||sh[pk]!==w[j]);if(k<0||!useHint())return;let j=sh.findIndex((c,x)=>c===w[k]&&!pos.includes(x));if(j<0){j=sh.findIndex((c,x)=>c===w[k]&&sh[x]!==w[pos.indexOf(x)]);pos[pos.indexOf(j)]=null}pos[k]=j;$('#hint').innerHTML=ic('bulb')+` Dica (${S.hints})`;draw()};
+  draw();timer(T,t=>{left=t;const e=$('#tt');if(e)e.textContent=t+' s'},()=>{if(solved)return;snd('no');carry=0;solved=true;$('#fb').textContent='Era: '+w;setTimeout(()=>{i++;show()},1200)})};show()},
 
 hidden(){const H=HIDDEN[(G.lv-1)%HIDDEN.length],w=H.w,rows=[];let cur='',done=false,hints=0,fresh=false;
  const evalW=g=>{const res=Array(5).fill('n'),left={};[...w].forEach((c,k)=>{if(g[k]===c)res[k]='g';else left[c]=(left[c]||0)+1});[...g].forEach((c,k)=>{if(res[k]!=='g'&&left[c]>0){res[k]='y';left[c]--}});return res};const keys=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'],ks={};
  stage.innerHTML=`<div class="ctx"><span class="pill">Tema: ${esc(H.c)}</span><p>${esc(H.x)}</p><ul id="hl"></ul></div><span class="small" id="tries" style="font-weight:800">Tentativa 1 de 6</span><div class="wgrid" id="wg"></div><div class="legend"><span class="lg g">✓ lugar certo</span><span class="lg y">↔ existe, em outra posição</span><span class="lg n">✕ não existe</span></div><div class="fb" id="fb"></div><div class="kb" id="kb"></div><button class="btn ghost" id="hint">${ic('bulb')} Dica (${S.hints})</button>`;
- const draw=()=>{$('#wg').innerHTML=Array.from({length:done?rows.length:rows.length+1},(_,r)=>{const g=rows[r]||cur.padEnd(5);return `<div class="wrow">${[...g].map((c,k)=>{let cl='',st='';if(rows[r]){cl=evalW(rows[r])[k];if(fresh&&r===rows.length-1)st=` style="animation:flip .45s ${k*.1}s backwards"`}return `<div class="wc ${cl}"${st}>${c.trim()}</div>`}).join('')}</div>`}).join('');fresh=false;$('#tries').textContent=done?`${rows.length} de 6 tentativas`:`Tentativa ${rows.length+1} de 6`;
+ const draw=()=>{$('#wg').innerHTML=Array.from({length:done?rows.length:rows.length+1},(_,r)=>{const g=rows[r]||cur.padEnd(5);return `<div class="wrow">${[...g].map((c,k)=>{let cl='',st='';if(rows[r]){cl=evalW(rows[r])[k];if(fresh&&r===rows.length-1)st=` style="animation:flip .45s ${k*.1}s backwards"`}else if(!done&&r===rows.length&&k<cur.length){cl=(w[k]===c?'g':w.includes(c)?'y':'n')+' live';if(k===cur.length-1)st=' style="animation:pop .25s"'}return `<div class="wc ${cl}"${st}>${c.trim()}</div>`}).join('')}</div>`}).join('');fresh=false;$('#tries').textContent=done?`${rows.length} de 6 tentativas`:`Tentativa ${rows.length+1} de 6`;
   $('#kb').innerHTML=keys.map((r,i)=>`<div class="kr">${i===2?`<button class="w ent" data-k="ENTER" aria-label="Enviar">${ic('check')}</button>`:''}${[...r].map(c=>`<button class="${ks[c]||''}" data-k="${c}">${c}</button>`).join('')}${i===2?`<button class="w" data-k="DEL" aria-label="Apagar">${ic('back')}</button>`:''}</div>`).join('');setBar(rows.length/6*100)};
  const key=k=>{if(done)return;if(k==='DEL')cur=cur.slice(0,-1);else if(k==='ENTER'){if(cur.length<5){$('#fb').textContent='Complete as 5 letras';return}
    rows.push(cur);fresh=true;const ev=evalW(cur);[...cur].forEach((c,i)=>{const v=ev[i];if(ks[c]!=='g')ks[c]=ks[c]==='y'&&v==='n'?'y':v});
@@ -919,9 +946,15 @@ if(!ok){window.TPCloud={configured:false}}else{
   async signIn(){try{await A.signInWithPopup(auth,provider)}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code))return A.signInWithRedirect(auth,provider);throw e}},
   signOut:()=>A.signOut(auth),
   onUser:cb=>A.onAuthStateChanged(auth,cb),
+  saveRank:(uid,d)=>F.setDoc(F.doc(db,'ranking',uid),Object.assign(d,{updatedAt:F.serverTimestamp()})),
+  delRank:uid=>F.deleteDoc(F.doc(db,'ranking',uid)),
+  async topXp(n){const q=F.query(F.collection(db,'ranking'),F.orderBy('xp','desc'),F.limit(n));return (await F.getDocs(q)).docs.map(d=>Object.assign({id:d.id},d.data()))},
+  async byKey(f,k,n){const q=F.query(F.collection(db,'ranking'),F.where(f,'==',k),F.limit(n));return (await F.getDocs(q)).docs.map(d=>Object.assign({id:d.id},d.data()))},
+  async rankPos(xp){const q=F.query(F.collection(db,'ranking'),F.where('xp','>',xp));return (await F.getCountFromServer(q)).data().count+1},
   async load(uid){const snap=await F.getDoc(ref(uid));return snap.exists()?snap.data():null},
   save:(uid,data)=>F.setDoc(ref(uid),Object.assign(data,{updatedAt:F.serverTimestamp()})),
   async deleteAccount(){const u=auth.currentUser;if(!u)return;
+   await F.deleteDoc(F.doc(db,'ranking',u.uid)).catch(()=>{});
    await F.deleteDoc(ref(u.uid));
    try{await A.deleteUser(u)}catch(e){if(e.code==='auth/requires-recent-login'){await A.reauthenticateWithPopup(u,provider);await A.deleteUser(u)}else throw e}}};
 }
