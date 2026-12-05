@@ -477,14 +477,72 @@ const ODD=[
  [['Dobro','Triplo','Metade','Quádruplo'],2,'Metade divide por dois; dobro, triplo e quádruplo multiplicam.']];
 /* cada desafio usa um bloco novo do conteúdo (só repete depois de usar tudo) */
 const setFor=(arr,n,lv)=>{const s=((lv-1)*n)%arr.length;return Array.from({length:n},(_,k)=>arr[(s+k)%arr.length])};
+/* ---------- banco de conteúdo: nada se repete até esgotar tudo ---------- */
+const CATS=[
+ {k:'mam',s:'um mamífero',p:'mamíferos',t:'Mamíferos',w:['Cachorro','Gato','Cavalo','Leão','Tigre','Zebra','Girafa','Elefante','Macaco','Coelho','Urso','Lobo','Raposa','Panda','Camelo','Vaca','Porco','Ovelha','Cabra','Onça','Baleia','Golfinho']},
+ {k:'ave',s:'uma ave',p:'aves',t:'Aves',w:['Coruja','Papagaio','Arara','Tucano','Pombo','Galinha','Pato','Águia','Gavião','Sabiá','Canário','Pardal','Avestruz','Cisne','Flamingo','Pinguim']},
+ {k:'pei',s:'um peixe',p:'peixes',t:'Peixes',w:['Tubarão','Atum','Sardinha','Tilápia','Bacalhau','Truta','Pirarucu','Tambaqui','Piranha','Linguado','Robalo','Pacu']},
+ {k:'fru',s:'uma fruta',p:'frutas',t:'Frutas',w:['Banana','Maçã','Uva','Manga','Pera','Abacaxi','Morango','Melancia','Mamão','Kiwi','Limão','Caju','Goiaba','Cereja','Ameixa','Melão','Acerola','Jabuticaba','Abacate','Figo']},
+ {k:'hor',s:'uma hortaliça',p:'hortaliças',t:'Hortaliças',w:['Cenoura','Batata','Alface','Brócolis','Couve','Beterraba','Cebola','Alho','Espinafre','Rabanete','Repolho','Mandioca','Inhame','Agrião','Rúcula']},
+ {k:'cor',s:'uma cor',p:'cores',t:'Cores',w:['Vermelho','Azul','Verde','Amarelo','Roxo','Preto','Branco','Cinza','Marrom','Bege','Turquesa','Anil','Prateado']},
+ {k:'pro',s:'uma profissão',p:'profissões',t:'Profissões',w:['Médico','Professor','Engenheiro','Bombeiro','Policial','Advogado','Dentista','Padeiro','Carteiro','Piloto','Cozinheiro','Enfermeiro','Arquiteto','Jornalista','Motorista','Agricultor','Eletricista','Veterinário']},
+ {k:'ins',s:'um instrumento musical',p:'instrumentos musicais',t:'Instrumentos',w:['Violão','Piano','Flauta','Violino','Trompete','Saxofone','Harpa','Gaita','Pandeiro','Cavaquinho','Clarinete','Tambor','Sanfona','Ukulele','Berimbau','Trombone']},
+ {k:'esp',s:'um esporte',p:'esportes',t:'Esportes',w:['Futebol','Vôlei','Basquete','Tênis','Natação','Judô','Surfe','Handebol','Ciclismo','Atletismo','Boxe','Golfe','Xadrez','Remo','Esgrima','Skate','Karatê','Rúgbi']},
+ {k:'pai',s:'um país',p:'países',t:'Países',w:['Brasil','Argentina','Chile','Peru','Japão','China','Índia','França','Itália','Espanha','Portugal','Alemanha','México','Canadá','Egito','Austrália','Rússia','Colômbia','Uruguai','Paraguai','Grécia','Cuba']},
+ {k:'cor2',s:'uma parte do corpo',p:'partes do corpo',t:'Corpo humano',w:['Braço','Perna','Mão','Cabeça','Joelho','Ombro','Cotovelo','Nariz','Boca','Olho','Orelha','Dedo','Pescoço','Barriga','Queixo','Testa','Tornozelo','Pulso']},
+ {k:'tra',s:'um meio de transporte',p:'meios de transporte',t:'Transportes',w:['Carro','Ônibus','Avião','Navio','Trem','Bicicleta','Moto','Barco','Metrô','Caminhão','Helicóptero','Patinete','Foguete','Canoa','Balsa','Táxi']},
+ {k:'mov',s:'um móvel',p:'móveis',t:'Móveis',w:['Mesa','Cadeira','Sofá','Cama','Armário','Estante','Poltrona','Cômoda','Escrivaninha','Rack','Berço','Banqueta']},
+ {k:'mes',s:'um mês do ano',p:'meses do ano',t:'Meses',w:['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']},
+ {k:'for',s:'uma figura plana',p:'figuras planas',t:'Figuras planas',w:['Triângulo','Quadrado','Círculo','Retângulo','Losango','Trapézio','Pentágono','Hexágono','Elipse','Octógono']},
+ {k:'pla',s:'um planeta do Sistema Solar',p:'planetas do Sistema Solar',t:'Planetas',w:['Mercúrio','Vênus','Terra','Marte','Júpiter','Saturno','Urano','Netuno']},
+ {k:'lin',s:'uma linguagem de programação',p:'linguagens de programação',t:'Programação',w:['Python','Java','Ruby','Kotlin','Swift','Rust','JavaScript','TypeScript','PHP','Perl','Scala','Dart','Haskell']},
+ {k:'flo',s:'uma flor',p:'flores',t:'Flores',w:['Margarida','Girassol','Tulipa','Orquídea','Lírio','Cravo','Hortênsia','Jasmim','Azaleia','Begônia','Dália','Camélia']}];
+const CAPS=[['Argentina','Buenos Aires'],['Chile','Santiago'],['Peru','Lima'],['Uruguai','Montevidéu'],['Paraguai','Assunção'],['Colômbia','Bogotá'],['Venezuela','Caracas'],['Equador','Quito'],['México','Cidade do México'],['Estados Unidos','Washington'],['França','Paris'],['Itália','Roma'],['Espanha','Madri'],['Portugal','Lisboa'],['Alemanha','Berlim'],['Reino Unido','Londres'],['Japão','Tóquio'],['China','Pequim'],['Índia','Nova Délhi'],['Rússia','Moscou'],['Egito','Cairo'],['Grécia','Atenas'],['Turquia','Ancara'],['Coreia do Sul','Seul'],['Cuba','Havana'],['Noruega','Oslo'],['Suécia','Estocolmo'],['Irlanda','Dublin'],['Polônia','Varsóvia'],['Áustria','Viena'],['Bélgica','Bruxelas'],['Dinamarca','Copenhague'],['Finlândia','Helsinque'],['Marrocos','Rabat'],['Quênia','Nairóbi'],['Tailândia','Bangkok']];
+const UFS=[['Bahia','Salvador','da'],['Pernambuco','Recife','de'],['Ceará','Fortaleza','do'],['Paraná','Curitiba','do'],['Rio Grande do Sul','Porto Alegre','do'],['Santa Catarina','Florianópolis','de'],['Goiás','Goiânia','de'],['Amazonas','Manaus','do'],['Pará','Belém','do'],['Maranhão','São Luís','do'],['Piauí','Teresina','do'],['Rio Grande do Norte','Natal','do'],['Paraíba','João Pessoa','da'],['Alagoas','Maceió','de'],['Sergipe','Aracaju','de'],['Espírito Santo','Vitória','do'],['Mato Grosso','Cuiabá','de'],['Mato Grosso do Sul','Campo Grande','de'],['Tocantins','Palmas','do'],['Rondônia','Porto Velho','de'],['Acre','Rio Branco','do'],['Roraima','Boa Vista','de'],['Amapá','Macapá','do']];
+const VOC=[['dog','cachorro'],['cat','gato'],['house','casa'],['water','água'],['sun','sol'],['moon','lua'],['car','carro'],['tree','árvore'],['school','escola'],['teacher','professor'],['red','vermelho'],['blue','azul'],['green','verde'],['bread','pão'],['milk','leite'],['chair','cadeira'],['table','mesa'],['window','janela'],['door','porta'],['friend','amigo'],['happy','feliz'],['big','grande'],['small','pequeno'],['fast','rápido'],['cold','frio'],['hot','quente'],['bird','pássaro'],['fish','peixe'],['flower','flor'],['city','cidade'],['river','rio'],['mountain','montanha'],['sea','mar'],['rain','chuva'],['cloud','nuvem'],['star','estrela'],['heart','coração'],['eye','olho'],['egg','ovo'],['cheese','queijo'],['juice','suco'],['shoe','sapato'],['shirt','camisa'],['sky','céu'],['night','noite'],['morning','manhã'],['week','semana'],['year','ano'],['kitchen','cozinha'],['garden','jardim'],['bridge','ponte'],['king','rei'],['queen','rainha'],['horse','cavalo'],['strong','forte']];
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const sshuf=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const NW=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+const isWord=s=>/^[A-Z]+$/.test(NW(s));
+const optQ=(r,correct,wrong,q,c,e,id)=>{const o=sshuf([correct,...wrong],r);return {id,q,o,a:o.indexOf(correct),c,e}};
+/* Quiz: as 30 perguntas escritas à mão primeiro, depois geradores intercalados (categoria, capital, inglês, conta, estado) */
+const QPOOL=(()=>{const r=rng(2026),out=QUIZ.map((q,i)=>Object.assign({id:'h'+i},q)),gens=[[],[],[],[],[]];
+ CATS.forEach(C=>C.w.forEach(x=>{const others=sshuf(CATS.filter(o=>o!==C),r).slice(0,3).map(o=>o.w[r()*o.w.length|0]);gens[0].push(optQ(r,x,others,`Qual destes é ${C.s}?`,'Categorias',`${x} é ${C.s}; ${others.join(', ').replace(/, ([^,]*)$/,' e $1')} não são.`,'c:'+x))}));
+ CAPS.forEach(([p,c])=>{const w=sshuf(CAPS.filter(x=>x[1]!==c),r).slice(0,3).map(x=>x[1]);gens[1].push(optQ(r,c,w,`Qual é a capital de(o/a) ${p}?`.replace('de(o/a) ',/^(Estados Unidos)$/.test(p)?'dos ':/^(França|Argentina|Colômbia|Venezuela|Itália|Espanha|Alemanha|China|Índia|Rússia|Grécia|Turquia|Coreia do Sul|Noruega|Suécia|Irlanda|Polônia|Áustria|Bélgica|Dinamarca|Finlândia|Tailândia)$/.test(p)?'da ':/^(Cuba|Portugal)$/.test(p)?'de ':'do '),'Geografia',`A capital ${/^(Cuba|Portugal)$/.test(p)?'de':/^(Estados Unidos)$/.test(p)?'dos':/^(França|Argentina|Colômbia|Venezuela|Itália|Espanha|Alemanha|China|Índia|Rússia|Grécia|Turquia|Coreia do Sul|Noruega|Suécia|Irlanda|Polônia|Áustria|Bélgica|Dinamarca|Finlândia|Tailândia)$/.test(p)?'da':'do'} ${p} é ${c}.`,'p:'+p))});
+ VOC.forEach(([en,pt])=>{const w=sshuf(VOC.filter(x=>x[1]!==pt),r).slice(0,3).map(x=>x[1]);gens[2].push(optQ(r,pt,w,`“${en[0].toUpperCase()+en.slice(1)}” em português é:`,'Idiomas',`“${en}” significa “${pt}”.`,'v:'+en))});
+ for(let i=0;i<400;i++){const t=i%4;let a=2+(r()*18|0),b=2+(r()*12|0),q,ans,e;
+  if(t===0){q=`Quanto é ${a} × ${b}?`;ans=a*b;e=`${a} × ${b} = ${a*b}.`}else if(t===1){a=10+(r()*90|0);b=10+(r()*90|0);q=`Quanto é ${a} + ${b}?`;ans=a+b;e=`${a} + ${b} = ${a+b}.`}
+  else if(t===2){const p=[10,20,25,50][r()*4|0],base=[40,80,120,200,300,400][r()*6|0];q=`Quanto é ${p}% de ${base}?`;ans=base*p/100;e=`${p}% de ${base} = ${base} × ${p} ÷ 100 = ${ans}.`}
+  else{ans=2+(r()*11|0);b=2+(r()*9|0);a=ans*b;q=`Quanto é ${a} ÷ ${b}?`;e=`${a} ÷ ${b} = ${ans}, porque ${b} × ${ans} = ${a}.`}
+  const w=[...new Set([ans+1,ans-1,ans+2,ans+10,ans-2].filter(x=>x>0&&x!==ans))].slice(0,3).map(String);gens[3].push(optQ(r,String(ans),w,q,'Matemática',e,'m:'+q))}
+ UFS.forEach(([u,c,pr])=>{const w=sshuf(UFS.filter(x=>x[1]!==c),r).slice(0,3).map(x=>x[1]);gens[4].push(optQ(r,c,w,`Qual é a capital ${pr} ${u}?`,'Brasil',`A capital ${pr} ${u} é ${c}.`,'u:'+u))});
+ const g=gens.map(x=>sshuf(x,r)),seenQ=new Set(out.map(q=>q.q));let k=0;while(g.some(x=>x.length)){const x=g[k%g.length].shift();k++;if(x&&!seenQ.has(x.q)){seenQ.add(x.q);out.push(x)}}return out})();
+/* Palavra Intrusa: 15 escritas à mão + grupos gerados das categorias */
+const OPOOL=(()=>{const r=rng(77),out=ODD.map((o,i)=>({id:'h'+i,o:o[0],a:o[1],e:o[2]})),used=new Set();
+ for(let i=0;i<900&&out.length<520;i++){const A=CATS[r()*CATS.length|0],B=CATS[r()*CATS.length|0];if(A===B)continue;const three=sshuf(A.w,r).slice(0,3),x=B.w[r()*B.w.length|0],key=x+'|'+[...three].sort().join(',');if(used.has(x+A.k))continue;used.add(x+A.k);
+  const o=sshuf([...three,x],r);out.push({id:'g:'+key,o,a:o.indexOf(x),e:`${x} é ${B.s}; ${three.join(', ').replace(/, ([^,]*)$/,' e $1')} são ${A.p}.`})}return out})();
+/* palavras para Anagramas, Complete a Palavra, Palavra Oculta e Caça-Palavras */
+const WALL=[...new Set([...ANA,...FILL,...CATS.flatMap(C=>C.w.filter(isWord).map(NW))])];
+const FPOOL=sshuf(WALL.filter(w=>w.length>=5),rng(5));
+const HPOOL=[...HIDDEN,...sshuf(CATS.flatMap(C=>C.w.filter(x=>isWord(x)&&NW(x).length===5).map(x=>({w:NW(x),c:C.t,x:`É ${C.s}.`,h:[`A segunda letra é “${NW(x)[1]}”.`,`A palavra termina com “${NW(x)[4]}”.`]}))),rng(9)).filter((h,i,a)=>a.findIndex(z=>z.w===h.w)===i)];
+const HUNT2=[['Natureza',['SOL','LUA','MAR','CEU','FLOR','ARVORE','AREIA','NEVE','VENTO','FOLHA','LAGO','ILHA']],['Escola',['LIVRO','LAPIS','REGUA','GIZ','AULA','PROVA','NOTA','QUADRO','ALUNO','ESTOJO']],['Cozinha',['PANELA','GARFO','FACA','COLHER','PRATO','COPO','FOGAO','FORNO','XICARA','TIGELA']],['Casa',['SALA','QUARTO','PORTA','JANELA','TELHA','PAREDE','ESCADA','PISO','TAPETE','SOFA']],['Roupas',['CAMISA','CALCA','SAIA','MEIA','LUVA','CASACO','BLUSA','BOTA','GORRO','CINTO']],['Clima',['CALOR','FRIO','CHUVA','RAIO','GAROA','BRISA','TROVAO','SECA','GEADA','NUVEM']],['Música',['RITMO','CANTO','VOZ','BANDA','SAMBA','ROCK','FUNK','FORRO','OPERA','CORO']],['Matemática',['SOMA','CONTA','RAIZ','ANGULO','PRIMO','PAR','IMPAR','FRACAO','CUBO','RETA','AREA']]];
+const HTHEMES=[...HUNT.map(([t,ws])=>({t,w:ws})),...HUNT2.map(([t,ws])=>({t,w:[...new Set(ws)].filter(w=>w.length<=6)})),...CATS.map(C=>({t:C.t,w:[...new Set(C.w.filter(isWord).map(NW).filter(w=>w.length<=6))]}))].filter(T=>T.w.length>=5);
+function seenOf(g){S.seen=S.seen&&typeof S.seen==='object'?S.seen:{};if(!Array.isArray(S.seen[g]))S.seen[g]=[];return S.seen[g]}
+function pickNew(g,pool,n,key=x=>x,ok=()=>true){let seen=seenOf(g),c=pool.filter(x=>ok(x)&&!seen.includes(key(x)));
+ if(c.length<n){S.seen[g]=seen=[];c=pool.filter(ok);if(c.length<n)c=pool}const pick=c.slice(0,n);pick.forEach(x=>seen.push(key(x)));save();return pick}
+function anaPick(){const tier=Math.min(G.lv,4),[lo,hi]=[[4,5],[5,6],[6,7],[7,12]][tier-1],pool=sshuf(WALL,rng(3));
+ const seen=seenOf('ana');let c=pool.filter(w=>!seen.includes(w)&&w.length>=lo&&w.length<=hi);if(c.length<5)c=pool.filter(w=>!seen.includes(w)&&w.length>=Math.max(4,lo-2));if(c.length<5)c=pool.filter(w=>!seen.includes(w));if(c.length<5){S.seen.ana=[];c=pool.filter(w=>w.length>=lo&&w.length<=hi)}
+ const ws=c.slice(0,5);ws.forEach(w=>S.seen.ana.push(w));save();return ws.sort((a,b)=>a.length-b.length)}
+function huntPick(){const seen=seenOf('hunt');for(let k=0;k<HTHEMES.length*2;k++){const T=HTHEMES[(G.lv-1+k)%HTHEMES.length],fresh=T.w.filter(w=>!seen.includes(w));if(fresh.length>=4){const ws=fresh.slice(0,5);ws.forEach(w=>seen.push(w));save();return [T.t,ws]}}
+ S.seen.hunt=[];const T=HTHEMES[(G.lv-1)%HTHEMES.length],ws=T.w.slice(0,5);ws.forEach(w=>S.seen.hunt.push(w));save();return [T.t,ws]}
 const INFO={
  quiz:{how:['Leia a pergunta e toque em uma das 4 alternativas.','Cada pergunta tem 20 s. O tempo que sobrar passa para a próxima como bônus.','No final, você vê o resumo com a explicação de cada resposta.'],tip:'Na dúvida, elimine primeiro as alternativas absurdas.',meta:lv=>'5 perguntas novas · 20 s por pergunta + bônus'},
- hidden:{how:['Descubra a palavra secreta de 5 letras em até 6 tentativas.','Cada letra é marcada assim que você digita: ✓ verde = lugar certo, ↔ amarelo = existe em outra posição, ✕ cinza = não existe.','Use ✓ para enviar e ⌫ para apagar. O botão de dica revela pistas.'],tip:'Comece com palavras que tenham várias vogais diferentes.',meta:lv=>`Palavra nova · tema: ${HIDDEN[(lv-1)%HIDDEN.length].c}`},
- ana:{how:['As letras de uma palavra estão embaralhadas. Toque nelas ou arraste cada uma para o espaço que quiser.','Toque nas letras na ordem certa; toque num espaço preenchido para desfazer.','Cada palavra tem 45 s; o tempo que sobra passa para a próxima. Verde = letra no lugar certo, vermelho = lugar errado.'],tip:'Procure sílabas conhecidas, como -ÇÃO, -ADE, PR-, -RA.',meta:lv=>{const w=setFor(ANA,5,lv);return `5 palavras novas · ${w[0].length} a ${w[4].length} letras`}},
- hunt:{how:['Encontre na grade as palavras da lista.','Segure e arraste o dedo sobre a palavra — ou toque na primeira e na última letra.','Cada palavra encontrada ganha uma cor. Elas podem estar na horizontal, vertical, diagonal e até de trás para frente.'],tip:'Procure primeiro as letras raras, como Z, X ou K.',meta:lv=>`Tema: ${HUNT[(lv-1)%HUNT.length][0]} · ${Math.floor(Math.max(140,240-(lv-1)*20)/60)} min ${Math.max(140,240-(lv-1)*20)%60?Math.max(140,240-(lv-1)*20)%60+' s':''}`},
+ hidden:{how:['Descubra a palavra secreta de 5 letras em até 6 tentativas.','Cada letra é marcada assim que você digita: ✓ verde = lugar certo, ↔ amarelo = existe em outra posição, ✕ cinza = não existe.','Use ✓ para enviar e ⌫ para apagar. O botão de dica revela pistas.'],tip:'Comece com palavras que tenham várias vogais diferentes.',meta:lv=>'Palavra nova, nunca usada antes'},
+ ana:{how:['As letras de uma palavra estão embaralhadas. Toque nelas ou arraste cada uma para o espaço que quiser.','Toque nas letras na ordem certa; toque num espaço preenchido para desfazer.','Cada palavra tem 45 s; o tempo que sobra passa para a próxima. Verde = letra no lugar certo, vermelho = lugar errado.'],tip:'Procure sílabas conhecidas, como -ÇÃO, -ADE, PR-, -RA.',meta:lv=>{const [lo,hi]=[[4,5],[5,6],[6,7],[7,12]][Math.min(lv,4)-1];return `5 palavras novas · ${lo} a ${hi>9?'10+':hi} letras`}},
+ hunt:{how:['Encontre na grade as palavras da lista.','Segure e arraste o dedo sobre a palavra — ou toque na primeira e na última letra.','Cada palavra encontrada ganha uma cor. Elas podem estar na horizontal, vertical, diagonal e até de trás para frente.'],tip:'Procure primeiro as letras raras, como Z, X ou K.',meta:lv=>`Tema novo · ${Math.floor(Math.max(140,240-(lv-1)*20)/60)} min ${Math.max(140,240-(lv-1)*20)%60?Math.max(140,240-(lv-1)*20)%60+' s':''}`},
  fill:{how:['Algumas letras da palavra viraram _.','Digite a palavra completa e confirme.','Acentos não importam: CAMINHAO vale como CAMINHÃO.'],tip:'Leia em voz alta: o som ajuda a completar.',meta:lv=>`6 palavras novas${lv>=3?' · mais letras escondidas':''}`},
  flash:{how:['Resolva o máximo de contas em 30 segundos.','Toque no resultado certo entre as 3 opções.','Bata a meta de acertos para vencer.'],tip:'Não pare para conferir: errar não tira pontos.',meta:lv=>`Meta: ${4+lv} acertos em 30 s`},
- odd:{how:['Veja 4 itens e toque no que não pertence ao grupo.','Depois de responder, leia a justificativa e siga para a próxima.','Acerte pelo menos 3 de 5 para vencer.'],tip:'Pergunte-se: o que três deles têm em comum?',meta:lv=>'5 grupos novos'}};
+ odd:{how:['Veja 4 itens e toque no que não pertence ao grupo.','Depois de responder, leia a justificativa e siga para a próxima.','Acerte pelo menos 3 de 5 para vencer.'],tip:'Pergunte-se: o que três deles têm em comum?',meta:lv=>'5 grupos novos, nunca usados antes'}};
 const ACH=[
  {id:'first',n:'Primeira Vitória',d:'Vença sua primeira partida',i:'trophy'},
  {id:'hunter',n:'Caçador de Palavras',d:'Complete 3 caça-palavras',i:'target'},
@@ -538,7 +596,7 @@ const BOOST=[{id:'b1',n:'Boost XP 2×',d:'Dobra o XP das próximas 3 partidas',p
 const BOTS_EXEMPLO=['Ana Souza','Lucas Lima','Beatriz Rocha','Pedro Alves','Júlia Costa','Rafael Nunes','Camila Dias','Gabriel Melo','Larissa Freitas','Mateus Ramos','Sofia Prado','Thiago Pires','Marina Teles','Diego Moura'];
 
 /* ---------- estado ---------- */
-const BLANK={name:'',email:'',xp:0,coins:50,streak:0,last:'',hints:3,boost:0,color:'#2563EB',av:'coruja',fr:'f0',acc:'none',owned:['c1','f0','ini','coruja','none','oculos'],ach:[],prog:{},st:{played:0,wins:0,correct:0,hunt:0,ana:0},hist:[],daily:{},weekly:{}};
+const BLANK={name:'',email:'',xp:0,coins:50,streak:0,last:'',hints:3,boost:0,color:'#2563EB',av:'coruja',fr:'f0',acc:'none',owned:['c1','f0','ini','coruja','none','oculos'],seen:{},ach:[],prog:{},st:{played:0,wins:0,correct:0,hunt:0,ana:0},hist:[],daily:{},weekly:{}};
 let S=null, CLOUD=null, UID=null, MODE='loading', SYNC='';
 const lvl=xp=>Math.max(1,Math.floor((1+Math.sqrt(1+xp/12.5))/2));
 const xpAt=n=>50*n*(n-1);
@@ -824,7 +882,7 @@ function timer(sec,onTick,onEnd){stopT();let t=sec;onTick(t);TM=setInterval(()=>
 function useHint(){if(S.hints>0){S.hints--;save();return true}if(S.coins>=10){S.coins-=10;save();toast('Dica comprada por 10 moedas','coin');return true}toast('Sem dicas nem moedas suficientes','bulb');return false}
 
 const ENGINES={
-quiz(){const qs=setFor(QUIZ,5,G.lv),log=[];let i=0,sc=0,carry=0,left=0;
+quiz(){const qs=pickNew('quiz',QPOOL,5,q=>q.id),log=[];let i=0,sc=0,carry=0,left=0;
  const show=()=>{if(i>=5){const sum=`<div class="sum"><h3>Resumo das respostas</h3>${log.map((r,k)=>`<div class="si ${r.ok?'ok':'no'}"><span class="sb">${ic(r.ok?'check':'x')}</span><div><b>${k+1}. ${esc(r.q.q)}</b><span>${r.ok?'Você acertou: ':'Sua resposta: '}<em>${r.j<0?'sem resposta (tempo)':esc(r.q.o[r.j])}</em>${r.ok?'':` · Correta: <em class="c">${esc(r.q.o[r.q.a])}</em>`}</span><p>${esc(r.q.e)}</p></div></div>`).join('')}</div>`;return finish(sc,5,0,{summary:sum})}
   const Q=qs[i],T=20+carry;left=T;setBar(i/5*100);
   stage.innerHTML=`<span class="pill">${Q.c} · ${i+1}/5</span><div class="timer">${ic('bolt')}<span id="tt"></span>${carry?`<span class="bonus">+${carry} s de bônus</span>`:''}</div><div class="q">${esc(Q.q)}</div><div class="opts">${Q.o.map((x,j)=>`<button class="opt" data-o="${j}">${esc(x)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
@@ -832,7 +890,7 @@ quiz(){const qs=setFor(QUIZ,5,G.lv),log=[];let i=0,sc=0,carry=0,left=0;
   stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.o));
   timer(T,t=>{left=t;const e=$('#tt');if(e)e.textContent=t+' s'},()=>pick(-1))};show()},
 
-ana(){const words=setFor(ANA,5,G.lv);let i=0,sc=0,bonus=0,carry=0;
+ana(){const words=anaPick();let i=0,sc=0,bonus=0,carry=0;
  const show=()=>{if(i>=5)return finish(sc,5,bonus);const w=words[i];let sh;do{sh=shuffle([...w])}while(sh.join('')===w);let pos=Array(w.length).fill(null),solved=false;setBar(i/5*100);
   stage.innerHTML=`<span class="pill">Palavra ${i+1}/5 · ${w.length} letras</span><div class="timer">${ic('bolt')}<span id="tt"></span>${carry?`<span class="bonus">+${carry} s de bônus</span>`:''}</div><div class="slots" id="sl"></div><div class="pool" id="pl"></div><span class="small">Toque nas letras ou arraste para o espaço que quiser</span><div class="fb" id="fb"></div><div class="row2"><button class="btn ghost" id="clr">Limpar</button><button class="btn ghost" id="hint">${ic('bulb')} Dica (${S.hints})</button><button class="btn ghost" id="skip">Pular</button></div>`;
   const tw=Math.max(26,Math.min(46,Math.floor((stage.clientWidth-(w.length-1)*6)/w.length)));$('#sl').style.setProperty('--tw',tw+'px');$('#pl').style.setProperty('--tw',tw+'px');
@@ -856,7 +914,7 @@ ana(){const words=setFor(ANA,5,G.lv);let i=0,sc=0,bonus=0,carry=0;
   $('#hint').onclick=()=>{const k=pos.findIndex((pk,j)=>pk==null||sh[pk]!==w[j]);if(k<0||!useHint())return;let j=sh.findIndex((c,x)=>c===w[k]&&!pos.includes(x));if(j<0){j=sh.findIndex((c,x)=>c===w[k]&&sh[x]!==w[pos.indexOf(x)]);pos[pos.indexOf(j)]=null}pos[k]=j;$('#hint').innerHTML=ic('bulb')+` Dica (${S.hints})`;draw()};
   draw();timer(T,t=>{left=t;const e=$('#tt');if(e)e.textContent=t+' s'},()=>{if(solved)return;snd('no');carry=0;solved=true;$('#fb').textContent='Era: '+w;setTimeout(()=>{i++;show()},1200)})};show()},
 
-hidden(){const H=HIDDEN[(G.lv-1)%HIDDEN.length],w=H.w,rows=[];let cur='',done=false,hints=0,fresh=false;
+hidden(){const H=pickNew('hidden',HPOOL,1,h=>h.w)[0],w=H.w,rows=[];let cur='',done=false,hints=0,fresh=false;
  const evalW=g=>{const res=Array(5).fill('n'),left={};[...w].forEach((c,k)=>{if(g[k]===c)res[k]='g';else left[c]=(left[c]||0)+1});[...g].forEach((c,k)=>{if(res[k]!=='g'&&left[c]>0){res[k]='y';left[c]--}});return res};const keys=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'],ks={};
  stage.innerHTML=`<div class="ctx"><span class="pill">Tema: ${esc(H.c)}</span><p>${esc(H.x)}</p><ul id="hl"></ul></div><span class="small" id="tries" style="font-weight:800">Tentativa 1 de 6</span><div class="wgrid" id="wg"></div><div class="legend"><span class="lg g">✓ lugar certo</span><span class="lg y">↔ existe, em outra posição</span><span class="lg n">✕ não existe</span></div><div class="fb" id="fb"></div><div class="kb" id="kb"></div><button class="btn ghost" id="hint">${ic('bulb')} Dica (${S.hints})</button>`;
  const draw=()=>{$('#wg').innerHTML=Array.from({length:done?rows.length:rows.length+1},(_,r)=>{const g=rows[r]||cur.padEnd(5);return `<div class="wrow">${[...g].map((c,k)=>{let cl='',st='';if(rows[r]){cl=evalW(rows[r])[k];if(fresh&&r===rows.length-1)st=` style="animation:flip .45s ${k*.1}s backwards"`}else if(!done&&r===rows.length&&k<cur.length){cl=(w[k]===c?'g':w.includes(c)?'y':'n')+' live';if(k===cur.length-1)st=' style="animation:pop .25s"'}return `<div class="wc ${cl}"${st}>${c.trim()}</div>`}).join('')}</div>`}).join('');fresh=false;$('#tries').textContent=done?`${rows.length} de 6 tentativas`:`Tentativa ${rows.length+1} de 6`;
@@ -871,7 +929,7 @@ hidden(){const H=HIDDEN[(G.lv-1)%HIDDEN.length],w=H.w,rows=[];let cur='',done=fa
  $('#hint').onclick=()=>{if(hints>=3||!useHint())return;hints++;const t=hints<=2?H.h[hints-1]:`A palavra começa com “${w[0]}”.`;$('#hl').insertAdjacentHTML('beforeend',`<li>${ic('bulb')}<span>${esc(t)}</span></li>`);$('#hint').innerHTML=ic('bulb')+(hints>=3?' Sem mais dicas':` Dica (${S.hints})`);if(hints>=3)$('#hint').disabled=true};
  draw()},
 
-hunt(){const [th,pool]=HUNT[(G.lv-1)%HUNT.length],words=setFor(pool,5,1+Math.floor((G.lv-1)/HUNT.length)),N=6,WCOL=['#2563EB','#db2777','#10B981','#F59E0B','#7C3AED'],grid=Array.from({length:N},()=>Array(N).fill('')),dirs=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[1,-1]];
+hunt(){const [th,words]=huntPick(),N=6,WCOL=['#2563EB','#db2777','#10B981','#F59E0B','#7C3AED'],grid=Array.from({length:N},()=>Array(N).fill('')),dirs=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[1,-1]];
  const place=w=>{for(let t=0;t<600;t++){const [dr,dc]=dirs[Math.random()*dirs.length|0],r=Math.random()*N|0,c=Math.random()*N|0;let ok=true;for(let k=0;k<w.length;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||cc<0||rr>=N||cc>=N||(grid[rr][cc]&&grid[rr][cc]!==w[k])){ok=false;break}}
   if(ok){for(let k=0;k<w.length;k++)grid[r+dr*k][c+dc*k]=w[k];return true}}return false};
  for(let tries=0;tries<80;tries++){grid.forEach(r=>r.fill(''));if(words.every(place))break}const AB='ABCDEFGHIJLMNOPRSTUV';grid.forEach(r=>r.forEach((x,c)=>{if(!x)r[c]=AB[Math.random()*AB.length|0]}));
@@ -879,15 +937,15 @@ hunt(){const [th,pool]=HUNT[(G.lv-1)%HUNT.length],words=setFor(pool,5,1+Math.flo
  stage.innerHTML=`<span class="pill">Tema: ${th}</span><div class="timer">${ic('bolt')}<span id="tt"></span></div><div class="wl" id="wl"></div><div class="ws" id="ws" style="grid-template-columns:repeat(${N},1fr)"></div><div class="fb small" id="fb">Segure e arraste sobre a palavra — ou toque na primeira e na última letra.</div>`;
  const ws=$('#ws');
  const draw=()=>{$('#wl').innerHTML=words.map((w,k)=>found.has(w)?`<span class="d" style="background:${WCOL[k]}">${w}</span>`:`<span>${w}</span>`).join('');
-  ws.innerHTML=grid.map((r,i)=>r.map((c,j)=>`<button data-c="${i},${j}"${fd.has(i+','+j)?` class="fd" style="background:${fd.get(i+','+j)}"`:''}>${c}</button>`).join('')).join('');setBar(found.size/5*100)};
+  ws.innerHTML=grid.map((r,i)=>r.map((c,j)=>`<button data-c="${i},${j}"${fd.has(i+','+j)?` class="fd" style="background:${fd.get(i+','+j)}"`:''}>${c}</button>`).join('')).join('');setBar(found.size/words.length*100)};
  const line=(a,b)=>{let di=b[0]-a[0],dj=b[1]-a[1];const ai=Math.abs(di),aj=Math.abs(dj);
   if(di&&dj&&ai!==aj){if(ai>=2*aj)dj=0;else if(aj>=2*ai)di=0;else{const m=Math.max(ai,aj);di=Math.sign(di)*m;dj=Math.sign(dj)*m}}
   const sr=Math.sign(di),sc=Math.sign(dj),len=Math.max(Math.abs(di),Math.abs(dj))+1,out=[];
   for(let k=0;k<len;k++){const r=a[0]+sr*k,c=a[1]+sc*k;if(r<0||c<0||r>=N||c>=N)break;out.push([r,c])}return out};
  const mark=cells=>{const set=new Set(cells.map(x=>x.join(',')));ws.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('s',set.has(b.dataset.c)))};
  const check=cells=>{const s=cells.map(([r,c])=>grid[r][c]).join('');const hit=words.find(w=>!found.has(w)&&(w===s||w===[...s].reverse().join('')));
-  if(hit){found.add(hit);const col=WCOL[words.indexOf(hit)];cells.forEach(x=>{const k=x.join(',');if(!fd.has(k))fd.set(k,col)});snd('ok');$('#fb').textContent=`Encontrou ${hit}! (${found.size}/5)`;draw();floatTxt('+10 XP');
-   if(found.size===words.length&&!ended){ended=true;stopT();celebrate('Caça-palavras concluído!');setTimeout(()=>finish(5,5,Math.max(0,t0),{win:true}),1300)}}
+  if(hit){found.add(hit);const col=WCOL[words.indexOf(hit)];cells.forEach(x=>{const k=x.join(',');if(!fd.has(k))fd.set(k,col)});snd('ok');$('#fb').textContent=`Encontrou ${hit}! (${found.size}/${words.length})`;draw();floatTxt('+10 XP');
+   if(found.size===words.length&&!ended){ended=true;stopT();celebrate('Caça-palavras concluído!');setTimeout(()=>finish(words.length,words.length,Math.max(0,t0),{win:true}),1300)}}
   else{snd('no');$('#fb').textContent='Não é uma das palavras';mark([])}};
  const cellAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const b=el&&el.closest&&el.closest('#ws [data-c]');return b?b.dataset.c.split(',').map(Number):null};
  let drag=null;
@@ -899,9 +957,9 @@ hunt(){const [th,pool]=HUNT[(G.lv-1)%HUNT.length],words=setFor(pool,5,1+Math.flo
   else if(sel[0]===d.a[0]&&sel[1]===d.a[1]){sel=null;mark([])}
   else{const s0=sel;sel=null;check(line(s0,d.a))}};
  ws.onpointerup=up;ws.onpointercancel=()=>{drag=null;mark(sel?[sel]:[])};
- draw();timer(TT,t=>{t0=t;const e=$('#tt');if(e)e.textContent=t+' s'},()=>{if(!ended){ended=true;finish(found.size,5,0,{win:false})}})},
+ draw();timer(TT,t=>{t0=t;const e=$('#tt');if(e)e.textContent=t+' s'},()=>{if(!ended){ended=true;finish(found.size,words.length,0,{win:false})}})},
 
-fill(){const ws=setFor(FILL,6,G.lv);let i=0,sc=0;
+fill(){const ws=pickNew('fill',FPOOL,6);let i=0,sc=0;
  const show=()=>{if(i>=6)return finish(sc,6);const w=ws[i];const masked=[...w].map((c,k)=>k>0&&('AEIOU'.includes(c)||(G.lv>=3&&k%3===2))?'_':c).join('');setBar(i/6*100);
   stage.innerHTML=`<span class="pill">${i+1}/6</span><div class="big">${masked}</div><form id="ff" class="stage"><input class="inp" id="fi" autocomplete="off" autocapitalize="characters" aria-label="Palavra completa" placeholder="Digite a palavra"><button class="btn">Confirmar</button></form><div class="fb" id="fb"></div>`;
   $('#fi').focus();$('#ff').onsubmit=e=>{e.preventDefault();const ok=norm($('#fi').value)===w;if(ok)sc++;snd(ok?'ok':'no');$('#fb').textContent=ok?'Correto!':'Era '+w;$('#fb').style.color=ok?'var(--ok)':'var(--bad)';$('#fi').disabled=true;setTimeout(()=>{i++;show()},900)}};show()},
@@ -913,7 +971,7 @@ flash(){let sc=0,n=0;stage.innerHTML=`<div class="timer" style="font-size:28px">
   $('#op').onclick=e=>{const btn=e.target.closest('[data-v]');if(!btn)return;n++;const hitv=+btn.dataset.v===r;if(hitv)sc++;snd(hitv?'ok':'no');$('#fb').textContent=`Meta: ${4+G.lv} acertos · Acertos: ${sc}`;next()}};
  next();timer(30,t=>{const e=$('#tt');if(e)e.textContent=t+' s';setBar((30-t)/30*100)},()=>finish(sc,Math.max(n,10),0,{win:sc>=4+G.lv,stars:sc>=14+G.lv?3:sc>=9+G.lv?2:sc>=4+G.lv?1:0}))},
 
-odd(){const qs=setFor(ODD,5,G.lv);let i=0,sc=0;const show=()=>{if(i>=qs.length)return finish(sc,qs.length);const [o,a,why]=qs[i];setBar(i/qs.length*100);
+odd(){const qs=pickNew('odd',OPOOL,5,o=>o.id).map(o=>[o.o,o.a,o.e]);let i=0,sc=0;const show=()=>{if(i>=qs.length)return finish(sc,qs.length);const [o,a,why]=qs[i];setBar(i/qs.length*100);
  stage.innerHTML=`<span class="pill">${i+1}/${qs.length}</span><div class="q">Qual não pertence ao grupo?</div><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">${o.map((x,j)=>`<button class="opt" style="text-align:center" data-o="${j}">${esc(x)}</button>`).join('')}</div><div id="why"></div>`;
  stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.o,ok=j===a;stage.querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(k===a)x.classList.add('ok');else if(k===j)x.classList.add('no')});if(ok)sc++;snd(ok?'ok':'no');
   $('#why').innerHTML=`<div class="why ${ok?'ok':'no'}"><b>${ok?'Correto!':'Não era esse.'} A intrusa é “${esc(o[a])}”.</b><p>${esc(why)}</p><button class="btn" id="nx">${i+1<qs.length?'Próxima →':'Ver resultado →'}</button></div>`;$('#nx').onclick=()=>{i++;show()};$('#nx').focus()})};show()}
