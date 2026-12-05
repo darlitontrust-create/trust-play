@@ -634,16 +634,57 @@ const initials=n=>(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).
 /* ---------- persistência: Firestore (conta Google) + cópia local ---------- */
 const LKEY=()=>'trustplay:'+(UID||'local');
 function setSync(t){SYNC=t;const el=$('#syncTxt');if(el)el.textContent=t}
-function save(){if(!S)return;try{localStorage.setItem(LKEY(),JSON.stringify(S))}catch(e){}
+let BASE=null,DIRTY=false,VERS=0,LASTW='',UNW=null,GONE=false;
+const DEV=(()=>{try{let d=localStorage.getItem('tp-dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('tp-dev',d)}return d}catch(e){return Math.random().toString(36).slice(2,10)}})();
+const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+function clean(v){if(!v)return v;const x=clone(v);delete x.updatedAt;delete x._w;return normalize(x)}
+function persist(){try{localStorage.setItem(LKEY(),JSON.stringify(S));localStorage.setItem(LKEY()+':base',JSON.stringify(BASE))}catch(e){}}
+function save(){if(!S||GONE)return;VERS++;DIRTY=true;persist();
  if(MODE==='cloud'&&UID&&CLOUD){clearTimeout(save.t);setSync('Salvando…');save.t=setTimeout(flush,800)}}
+/* Mescla o estado da nuvem (server) com o deste aparelho (local), usando a última versão sincronizada (base)
+   para saber o que mudou aqui. Assim dois aparelhos abertos ao mesmo tempo nunca apagam o progresso um do outro. */
+function mergeState(server,local,base){
+ if(!server)return clone(local);const se=server.epoch||0,le=local.epoch||0;
+ if(le>se)return clone(local);if(se>le)return clone(server);
+ const b=base&&(base.epoch||0)===se?base:server,m=clone(server),dl=(o,ob,k)=>(o[k]||0)-(ob[k]||0);
+ m.xp=Math.max(0,(server.xp||0)+Math.max(0,dl(local,b,'xp')));
+ ['coins','hints','boost'].forEach(k=>m[k]=Math.max(0,(server[k]||0)+dl(local,b,k)));
+ m.st={};new Set([...Object.keys(server.st||{}),...Object.keys(local.st||{})]).forEach(k=>m.st[k]=((server.st||{})[k]||0)+Math.max(0,((local.st||{})[k]||0)-((b.st||{})[k]||0)));
+ const uni=(a,c)=>[...new Set([...(a||[]),...(c||[])])];
+ m.ach=uni(server.ach,local.ach);m.owned=uni(server.owned,local.owned);
+ m.seen={};new Set([...Object.keys(server.seen||{}),...Object.keys(local.seen||{})]).forEach(g=>m.seen[g]=uni((server.seen||{})[g],(local.seen||{})[g]));
+ m.prog={};new Set([...Object.keys(server.prog||{}),...Object.keys(local.prog||{})]).forEach(g=>{const a=(server.prog||{})[g]||{done:0,stars:{}},c=(local.prog||{})[g]||{done:0,stars:{}},st=Object.assign({},a.stars);Object.entries(c.stars||{}).forEach(([k,v])=>st[k]=Math.max(st[k]||0,v));m.prog[g]={done:Math.max(a.done||0,c.done||0),stars:st}});
+ const hk=h=>JSON.stringify([h.g,h.d,h.lv,h.s,h.xp]),sh=new Set((server.hist||[]).map(hk));m.hist=[...(local.hist||[]).filter(h=>!sh.has(hk(h))),...(server.hist||[])].slice(0,30);
+ m.px={};['d','w','m'].forEach(p=>{const a=(server.px||{})[p],c=(local.px||{})[p],o=(b.px||{})[p];if(a&&c&&a.k===c.k)m.px[p]={k:a.k,x:a.x+Math.max(0,c.x-(o&&o.k===c.k?o.x:0))};else if(a||c)m.px[p]=clone(!a?c:!c?a:(String(c.k)>String(a.k)?c:a))});
+ const mis=(a,c)=>{if(!a||!c)return clone(a||c||{});if(a.k!==c.k)return clone(String(c.k)>String(a.k)?c:a);const r=clone(a);['played','xp','hunt'].forEach(k=>{if(k in a||k in c)r[k]=Math.max(a[k]||0,c[k]||0)});r.cl=uni(a.cl,c.cl);return r};
+ m.daily=mis(server.daily,local.daily);m.weekly=mis(server.weekly,local.weekly);
+ if(String(local.last||'')>String(server.last||'')){m.last=local.last;m.streak=local.streak}else if(local.last===server.last)m.streak=Math.max(server.streak||0,local.streak||0);
+ if((local.styAt||0)>(server.styAt||0))['av','fr','acc','color','name','styAt'].forEach(k=>m[k]=local[k]);
+ return m}
+function accountGone(){if(!UID||GONE&&!S)return;GONE=true;clearTimeout(save.t);try{localStorage.removeItem(LKEY());localStorage.removeItem(LKEY()+':base')}catch(e){}if(UNW){UNW();UNW=null}S=null;BASE=null;DIRTY=false;toast('Esta conta foi apagada.','user');CLOUD.signOut()}
+function onRemote(data,pending,cache){if(pending||!S)return;
+ if(!data){if(BASE&&!cache)accountGone();return}
+ if(data._w&&data._w===LASTW){BASE=clean(data);persist();return}
+ const remote=clean(data),merged=DIRTY?mergeState(remote,S,BASE):mergeState(remote,S,BASE),changed=JSON.stringify(merged)!==JSON.stringify(S);
+ BASE=remote;S=merged;DIRTY=JSON.stringify(merged)!==JSON.stringify(remote);persist();
+ if(changed){if($('#app').classList.contains('on'))renderAll();setSync('Sincronizado com outro aparelho ✓')}
+ if(DIRTY){clearTimeout(save.t);save.t=setTimeout(flush,800)}}
 const rankDoc=()=>({name:(S.name||'Jogador').slice(0,40),av:S.av,fr:S.fr,acc:S.acc,bg:S.color,xp:S.xp,lvl:lvl(S.xp),dk:(S.px&&S.px.d&&S.px.d.k)||'',dx:(S.px&&S.px.d&&S.px.d.x)||0,wk:(S.px&&S.px.w&&S.px.w.k)||'',wx:(S.px&&S.px.w&&S.px.w.x)||0,mk:(S.px&&S.px.m&&S.px.m.k)||'',mx:(S.px&&S.px.m&&S.px.m.x)||0});
 async function syncRank(){if(!(MODE==='cloud'&&UID&&CLOUD&&S))return;try{if(S.xp>0){const d=rankDoc(),j=JSON.stringify(d);if(j!==syncRank.last){await CLOUD.saveRank(UID,d);syncRank.last=j;RK={}}}else if(syncRank.last!=='none'){await CLOUD.delRank(UID);syncRank.last='none';RK={}}}catch(e){console.warn('ranking',e)}}
-async function flush(){clearTimeout(save.t);if(!(MODE==='cloud'&&UID&&CLOUD&&S))return;try{await CLOUD.save(UID,JSON.parse(JSON.stringify(S)));setSync('Progresso salvo na sua conta Google ✓');syncRank()}catch(e){setSync('Sem conexão — salvo neste aparelho, sincroniza depois');console.warn(e)}}
+async function flush(){clearTimeout(save.t);if(GONE||!(MODE==='cloud'&&UID&&CLOUD&&S))return;if(!DIRTY){syncRank();return}if(flush.busy){flush.again=true;return}flush.busy=true;
+ const v=VERS,local=clone(S),base=clone(BASE),w=DEV+':'+Date.now();
+ try{const merged=await CLOUD.transact(UID,server=>{if(GONE||(!server&&base))throw {code:'tp/deleted'};const out=mergeState(server?clean(server):null,local,base);out._w=w;return out});
+  LASTW=w;const m=clean(merged);BASE=m;if(VERS===v){S=m;DIRTY=false}else{S=mergeState(m,S,base);DIRTY=true}persist();
+  setSync('Progresso salvo na sua conta Google ✓');renderTop();syncRank()}
+ catch(e){if(e&&e.code==='tp/deleted'){flush.busy=false;return accountGone()}setSync('Sem conexão — salvo neste aparelho, sincroniza quando voltar');console.warn(e)}
+ flush.busy=false;if(flush.again||(DIRTY&&VERS!==v)){flush.again=false;clearTimeout(save.t);save.t=setTimeout(flush,600)}}
+function renderTop(){if(!S)return;const L=lvl(S.xp);$('#hCoins').textContent=S.coins;$('#hLvl').textContent=L;$('#hStreak').textContent=S.streak}
+window.addEventListener('online',()=>{if(DIRTY)flush()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
 function addXP(n){S.xp+=n;const d=today(),w=String(weekKey()),m=d.slice(0,7);S.px=S.px&&typeof S.px==='object'?S.px:{};[['d',d],['w',w],['m',m]].forEach(([p,k])=>{if(!S.px[p]||S.px[p].k!==k)S.px[p]={k,x:0};S.px[p].x+=n})}
 const pxOf=(p,k)=>S.px&&S.px[p]&&S.px[p].k===k?S.px[p].x:0;
 function loadLocal(){try{return JSON.parse(localStorage.getItem(LKEY())||'null')}catch(e){return null}}
-function normalize(v){const x=Object.assign(structuredClone(BLANK),v||{});if(!x.av)x.av='coruja';if(!x.fr)x.fr='f0';if(!x.acc)x.acc='none';['ini','coruja','f0','c1','none','oculos'].forEach(k=>{if(!x.owned.includes(k))x.owned.push(k)});return x}
+function normalize(v){const x=Object.assign(structuredClone(BLANK),v||{});delete x.updatedAt;delete x._w;if(!x.av)x.av='coruja';if(!x.fr)x.fr='f0';if(!x.acc)x.acc='none';['ini','coruja','f0','c1','none','oculos'].forEach(k=>{if(!x.owned.includes(k))x.owned.push(k)});return x}
 /* ---------- sons (sintetizados, sem arquivos) ---------- */
 let AC=null,MUTE=false;try{MUTE=localStorage.getItem('tp-mute')==='1'}catch(e){}
 const SFX={ok:[[660,0,.1,'triangle'],[990,.08,.16,'triangle']],no:[[200,0,.16,'sawtooth'],[150,.1,.24,'sawtooth']],
@@ -712,12 +753,17 @@ const AUTH_ERR={'auth/unauthorized-domain':'Este domínio não está autorizado 
 async function googleSignIn(){const b=$('#gBtn');b.disabled=true;b.lastChild.textContent='Abrindo Google…';
  try{await CLOUD.signIn()}catch(e){toast(AUTH_ERR[e.code]||('Não foi possível entrar: '+(e.code||e.message)),'user');console.warn(e)}finally{if($('#gBtn')){$('#gBtn').disabled=false;$('#gBtn').lastChild.textContent='Entrar com Google'}}}
 async function handleUser(user){
- if(!user){UID=null;S=null;$('#app').classList.remove('on');$('#login').style.display='';renderLogin();return}
- UID=user.uid;$('#lbox').innerHTML=`<h2>Carregando seu progresso…</h2><p>${esc(user.email||'')}</p>`;
- let data=null;try{data=await CLOUD.load(UID)}catch(e){console.warn(e);data=loadLocal();if(data)toast('Sem conexão: usando a cópia salva neste aparelho','user')}
- const fresh=!data;S=normalize(data||{name:user.displayName||(user.email||'Jogador').split('@')[0],email:user.email||''});
- if(!S.email)S.email=user.email||'';if(fresh){save();flush()}
- enter();
+ if(UNW){UNW();UNW=null}
+ if(!user){UID=null;S=null;BASE=null;DIRTY=false;$('#app').classList.remove('on');$('#login').style.display='';renderLogin();return}
+ UID=user.uid;GONE=false;$('#lbox').innerHTML=`<h2>Carregando seu progresso…</h2><p>${esc(user.email||'')}</p>`;
+ let server=null,online=true;try{server=await CLOUD.load(UID)}catch(e){console.warn(e);online=false}
+ let local=null,lbase=null;try{local=JSON.parse(localStorage.getItem(LKEY())||'null');lbase=JSON.parse(localStorage.getItem(LKEY()+':base')||'null')}catch(e){}
+ if(server){server=clean(server);BASE=server;S=local?mergeState(server,normalize(local),lbase?normalize(lbase):server):clone(server);DIRTY=JSON.stringify(S)!==JSON.stringify(server)}
+ else if(!online&&local){S=normalize(local);BASE=lbase?normalize(lbase):null;DIRTY=true;toast('Sem conexão: usando a cópia salva neste aparelho','user')}
+ else{S=normalize({name:user.displayName||(user.email||'Jogador').split('@')[0],email:user.email||''});BASE=null;DIRTY=true}
+ if(!S.email)S.email=user.email||'';persist();
+ UNW=CLOUD.watch(UID,onRemote);
+ enter();if(DIRTY)flush();
 }
 function googleChooser(){
  $('#mBody').classList.remove('ed');$('#mBody').innerHTML=`<h3 style="font-size:24px">Escolha uma conta Google</h3><p class="small" style="margin:0">Simulação do seletor de contas — nenhuma senha é pedida.</p>
@@ -819,7 +865,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(t
  const b=e.target.closest('[data-buy]');if(!b)return;const it=Object.values(SHOPTABS).flatMap(f=>f()).find(x=>x.id===b.dataset.buy);if(!it)return;
  const cons=it.k==='boost'||it.k==='hints',own=!cons&&(it.p===0||S.owned.includes(it.id));
  if(!own){if(S.coins<it.p)return;S.coins-=it.p;snd('buy');if(it.k==='boost')S.boost+=3;else if(it.k==='hints')S.hints+=5;else S.owned.push(it.id);toast(`Comprado: ${it.n}`,'bag')}
- if(it.k==='av')S.av=it.id;if(it.k==='acc')S.acc=it.id;if(it.k==='fr')S.fr=it.id;if(it.k==='bg')S.color=it.v;save();renderAll()});
+ if(it.k==='av')S.av=it.id;if(it.k==='acc')S.acc=it.id;if(it.k==='fr')S.fr=it.id;if(it.k==='bg')S.color=it.v;if(!['boost','hints'].includes(it.k))S.styAt=Date.now();save();renderAll()});
 let ED=null,EDT='av';
 const EDTABS=[['av','Personagem',()=>Object.entries(AVS).map(([id,a])=>({id,n:a.n,p:a.p}))],['acc','Acessório',()=>Object.entries(ACC).map(([id,a])=>({id,n:a.n,p:a.p}))],['fr','Moldura',()=>Object.entries(FRS).map(([id,f])=>({id,n:f.n,p:f.p}))],['bg','Fundo',()=>BGS.map(([id,n,v,p])=>({id,n,p,v}))]];
 const owns=(id,p)=>p===0||S.owned.includes(id);
@@ -840,7 +886,7 @@ function drawEditor(){const tab=EDTABS.find(t=>t[0]===EDT),cost=edCost();
  document.querySelectorAll('[data-edo]').forEach(b=>b.onclick=()=>{keepName();const it=tab[2]().find(x=>x.id===b.dataset.edo);if(EDT==='bg')ED.bg=it.v;else ED[EDT]=it.id;const sc=$('.edg').scrollTop;drawEditor();$('.edg').scrollTop=sc});
  $('#edRnd').onclick=()=>{keepName();const pick=(o)=>{const k=Object.keys(o).filter(id=>owns(id,o[id].p));return k[Math.random()*k.length|0]};ED.av=pick(AVS);ED.acc=pick(ACC);ED.fr=pick(FRS);const bs=BGS.filter(b=>owns(b[0],b[3]));ED.bg=bs[Math.random()*bs.length|0][2];drawEditor()};
  $('#edSave').onclick=()=>{keepName();const c=edCost();if(c>S.coins)return;const buy=(id,p)=>{if(!owns(id,p))S.owned.push(id)};buy(ED.av,AVS[ED.av].p);buy(ED.acc,ACC[ED.acc].p);buy(ED.fr,FRS[ED.fr].p);const b=BGS.find(x=>x[2]===ED.bg);if(b)buy(b[0],b[3]);
-  S.coins-=c;S.av=ED.av;S.acc=ED.acc;S.fr=ED.fr;S.color=ED.bg;const nm=ED.name.trim();if(nm)S.name=nm;if(c)snd('buy');else snd('ok');save();closeEditor();renderAll();toast(c?`Avatar atualizado · −${c} moedas`:'Avatar atualizado','user')}}
+  S.coins-=c;S.styAt=Date.now();S.av=ED.av;S.acc=ED.acc;S.fr=ED.fr;S.color=ED.bg;const nm=ED.name.trim();if(nm)S.name=nm;if(c)snd('buy');else snd('ok');save();closeEditor();renderAll();toast(c?`Avatar atualizado · −${c} moedas`:'Avatar atualizado','user')}}
 function closeEditor(){$('#modal').classList.remove('on');$('#mBody').classList.remove('ed');ED=null}
 document.addEventListener('click',e=>{if(e.target.closest('[data-edit]'))openEditor()});
 function confirmBox(title,text,word,label,fn){$('#mBody').classList.remove('ed');
@@ -848,10 +894,10 @@ function confirmBox(title,text,word,label,fn){$('#mBody').classList.remove('ed')
  $('#modal').classList.add('on');$('#cfIn').focus();$('#cfNo').onclick=()=>$('#modal').classList.remove('on');
  $('#cfIn').oninput=e=>{$('#cfYes').disabled=norm(e.target.value)!==word};
  $('#cfYes').onclick=async()=>{$('#cfYes').disabled=true;$('#cfYes').textContent='Aguarde…';try{await fn();$('#modal').classList.remove('on')}catch(e){console.warn(e);$('#cfYes').disabled=false;$('#cfYes').textContent=label;toast('Não foi possível concluir: '+(e.code||e.message),'x')}}}
-async function resetProgress(){const keep={name:S.name,email:S.email};S=normalize(keep);S.last=today();RK={};save();await flush();await syncRank();renderAll();go('home');toast('Progresso limpo. Bom recomeço!','check')}
+async function resetProgress(){const keep={name:S.name,email:S.email,av:S.av,fr:S.fr,acc:S.acc,color:S.color,styAt:Date.now()};S=normalize(keep);S.epoch=Date.now();S.last=today();RK={};save();await flush();await syncRank();renderAll();go('home');toast('Progresso limpo. Bom recomeço!','check')}
 async function deleteAccount(){
- if(MODE==='cloud'){await CLOUD.deleteAccount()}  /* apaga users/{uid} no Firestore e o usuário no Authentication */
- try{localStorage.removeItem(LKEY())}catch(e){}
+ if(MODE==='cloud'){GONE=true;clearTimeout(save.t);if(UNW){UNW();UNW=null}DIRTY=false;await CLOUD.deleteAccount()}  /* apaga users/{uid} no Firestore e o usuário no Authentication */
+ try{localStorage.removeItem(LKEY());localStorage.removeItem(LKEY()+':base')}catch(e){}
  S=null;toast('Conta e dados apagados.','check');
  if(MODE!=='cloud'){$('#app').classList.remove('on');$('#login').style.display='';renderLogin()}
 }
@@ -1088,7 +1134,9 @@ if(!ok){window.TPCloud={configured:false}}else{
   async topXp(n){const q=F.query(F.collection(db,'ranking'),F.orderBy('xp','desc'),F.limit(n));return (await F.getDocs(q)).docs.map(d=>Object.assign({id:d.id},d.data()))},
   async byKey(f,k,n){const q=F.query(F.collection(db,'ranking'),F.where(f,'==',k),F.limit(n));return (await F.getDocs(q)).docs.map(d=>Object.assign({id:d.id},d.data()))},
   async rankPos(xp){const q=F.query(F.collection(db,'ranking'),F.where('xp','>',xp));return (await F.getCountFromServer(q)).data().count+1},
-  async load(uid){const snap=await F.getDoc(ref(uid));return snap.exists()?snap.data():null},
+  transact:(uid,fn)=>F.runTransaction(db,async tx=>{const r=ref(uid),snap=await tx.get(r),out=fn(snap.exists()?snap.data():null);tx.set(r,Object.assign({},out,{updatedAt:F.serverTimestamp()}));return out}),
+  watch:(uid,cb)=>F.onSnapshot(ref(uid),snap=>cb(snap.exists()?snap.data():null,snap.metadata.hasPendingWrites,snap.metadata.fromCache),e=>console.warn('watch',e)),
+  async load(uid){const snap=await F.getDocFromServer(ref(uid)).catch(()=>F.getDoc(ref(uid)));return snap.exists()?snap.data():null},
   save:(uid,data)=>F.setDoc(ref(uid),Object.assign(data,{updatedAt:F.serverTimestamp()})),
   async deleteAccount(){const u=auth.currentUser;if(!u)return;
    await F.deleteDoc(F.doc(db,'ranking',u.uid)).catch(()=>{});

@@ -97,6 +97,10 @@ Ao enviar uma versão nova do `index.html`, abra o `sw.js` e aumente a versão (
 
 > Na App Store da Apple o caminho é mais restrito; no iPhone, a instalação pelo Safari já entrega a experiência de app.
 
+## Vários aparelhos ao mesmo tempo
+
+O progresso fica sincronizado em tempo real entre celular, computador e tablet. Cada aparelho salva com uma **transação** no Firestore: lê o que está na nuvem, junta com o que mudou naquele aparelho (XP, moedas, partidas, conquistas, itens, missões e histórico) e só então grava. Assim, um aparelho aberto com dados antigos nunca apaga o progresso feito em outro. **Limpar progresso** e **Apagar conta** valem para todos os aparelhos na hora.
+
 ## Limpar progresso e apagar conta
 
 No **Perfil → Conta e dados**:
