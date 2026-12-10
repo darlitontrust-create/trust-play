@@ -305,8 +305,8 @@ nav.bot{display:none}
 .opt{min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:17px;padding:8px 16px;text-align:left;box-shadow:0 4px 0 var(--line)}
 .opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.no{background:var(--bad);border-color:var(--bad);color:#fff}
 .timer{font:800 18px "Baloo 2";display:flex;gap:6px;align-items:center;color:var(--pur)}
-.slots,.pool{display:flex;flex-wrap:nowrap;justify-content:center;gap:6px;min-height:56px;width:100%}
-.slots .tile,.pool .tile{--tw:46px;width:var(--tw);height:calc(var(--tw)*1.13);font-size:calc(var(--tw)*.56);border:0;cursor:pointer;flex:none;padding:0}
+.slots,.pool{display:flex;flex-wrap:nowrap;justify-content:center;gap:5px;min-height:56px;width:100%;padding:0 14px;box-sizing:border-box}
+.slots .tile,.pool .tile{width:var(--tw,46px);height:calc(var(--tw,46px)*1.13);font-size:calc(var(--tw,46px)*.56);border:0;cursor:pointer;flex:none;padding:0}
 .slots .tile{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.slots .tile.f{background:var(--gold);color:#1b1200;box-shadow:0 4px 0 #c27c06}
 .pool .tile.used{visibility:hidden}
 .row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -327,6 +327,8 @@ nav.bot{display:none}
 .stars{display:flex;gap:8px}.stars .ic{width:56px;height:56px;color:var(--line);fill:currentColor;stroke:none}.stars .ic.on{color:var(--gold);animation:pop .5s backwards}
 .gain{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .fb{min-height:24px;font-weight:800}
+.mzinfo{display:flex;gap:8px}.mz{width:min(440px,calc(100vw - 32px));aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:16px;overflow:hidden;box-shadow:0 0 0 3px var(--line)}.mz svg{width:100%;height:100%;display:block}.mzp{transition:cx .12s,cy .12s}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,50px);gap:6px;grid-template-areas:'. u .' 'l dn r'}.dpad button{border:0;border-radius:14px;background:var(--card);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font-size:20px;color:var(--ink)}.dpad [data-d='0']{grid-area:u}.dpad [data-d='3']{grid-area:l}.dpad [data-d='1']{grid-area:r}.dpad [data-d='2']{grid-area:dn}.dpad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .ahl{list-style:none;margin:0;padding:0;display:grid;gap:6px;width:100%}.ahl li{display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;font-weight:700;background:color-mix(in srgb,var(--gold) 16%,transparent);border-radius:12px;padding:6px 10px;animation:pop .3s}.ahl .ic{color:#b45309;width:18px;height:18px;flex:none}
 .cat{display:inline-flex;gap:6px;align-items:center;font-weight:800;color:#b45309;background:color-mix(in srgb,var(--gold) 16%,transparent);border-radius:999px;padding:4px 14px}.cat .ic{width:16px;height:16px}
 .lsum{display:flex;flex-wrap:wrap;gap:8px}.lsum span{padding:4px 12px;border-radius:999px;font-weight:800;color:#fff}.lsum .ok{background:var(--ok)}.lsum .no{background:var(--bad)}
@@ -426,6 +428,7 @@ const GAMES=[
  {id:'odd',e:'🕵️',n:'Palavra Intrusa',d:'Qual item não pertence ao grupo?',t:'INTRUSA',c:'#db2777',lv:4},
  {id:'hang',e:'🪢',n:'Forca Inteligente',d:'Salve os balões: adivinhe a palavra com poderes e vidas extras.',t:'FORCA',c:'#0f766e',lv:3},
  {id:'mem',e:'🃏',n:'Jogo da Memória',d:'Vire as cartas e encontre os pares: figuras, idiomas, capitais e contas.',t:'PAR',c:'#9333ea',lv:5},
+ {id:'maze',e:'🧭',n:'Labirinto',d:'Encontre a saída antes do tempo acabar e pegue as estrelas no caminho.',t:'MAZE',c:'#16a34a',lv:2},
  {id:'link',e:'🔗',n:'Liga Letras',d:'Arraste pelas letras, forme palavras e faça combos com multiplicador.',t:'LIGA',c:'#1d4ed8',lv:6}];
 const QUIZ=[
  {q:'Qual é a capital da Austrália?',o:['Sydney','Canberra','Melbourne','Perth'],a:1,c:'Geografia',e:'Canberra foi planejada para ser a capital, como meio-termo entre Sydney e Melbourne.'},
@@ -598,6 +601,7 @@ const INFO={
  hang:{how:['Descubra a palavra escolhendo letras no teclado.','Cada erro estoura um balão — se todos estourarem, a palavra é perdida.','Poderes: revelar letra (até 3 por desafio), eliminar 3 letras erradas e comprar +1 vida.'],tip:'Comece pelas vogais: A, E e O aparecem em quase todas as palavras.',meta:lv=>'3 palavras novas · 6 balões cada'},
  mem:{how:['Toque em duas cartas para virá-las.','Se formarem um par (ex.: 🐶 e Cachorro), elas ficam abertas.','Encontre todos os pares com o menor número de jogadas.'],tip:'Memorize a posição das cartas que já apareceram.',meta:lv=>`${MEMSETS[(lv-1)%MEMSETS.length].t} · ${lv<=3?6:8} pares novos`},
  link:{how:['Arraste o dedo pelas letras da roda para formar uma palavra e solte.','Acerte várias seguidas para ativar o multiplicador (até ×4).','Palavras válidas fora da lista valem moedas de bônus.'],tip:'Comece pelas palavras curtas, de 3 letras.',meta:lv=>`Letras novas · ${Math.max(90,150-(lv-1)*10)} s`},
+ maze:{how:['Leve a bolinha azul até a bandeira 🏁 antes do tempo acabar.','Deslize o dedo no labirinto, use as setas na tela ou o teclado. Nos corredores, a bolinha segue sozinha até a próxima curva.','Pegue as estrelas ⭐ escondidas nos becos para ganhar mais pontos.'],tip:'Às vezes vale a pena começar pela saída: olhe o caminho de trás para frente.',meta:lv=>{const n=Math.min(15,6+lv);return `Labirinto novo ${n}×${n} · ${Math.round(n*n*0.9)+20} s`}},
  odd:{how:['Veja 4 itens e toque no que não pertence ao grupo.','Depois de responder, leia a justificativa e siga para a próxima.','Acerte pelo menos 3 de 5 para vencer.'],tip:'Pergunte-se: o que três deles têm em comum?',meta:lv=>'5 grupos novos, nunca usados antes'}};
 const ACH=[
  {id:'first',n:'Primeira Vitória',d:'Vença sua primeira partida',i:'trophy'},
@@ -607,8 +611,8 @@ const ACH=[
  {id:'week',n:'7 Dias Consecutivos',d:'Jogue 7 dias seguidos',i:'flame'},
  {id:'top100',n:'Top 100 Global',d:'Entre no top 100 do ranking',i:'star'},
  {id:'legend',n:'Lenda Trust Play',d:'Alcance o nível 61',i:'trophy'},
- {id:'w_hunt',n:'Olhos de Águia',d:'Vença seu primeiro caça-palavras',i:'target'},{id:'w_quiz',n:'Cabeça Pensante',d:'Vença seu primeiro quiz',i:'bulb'},{id:'w_ana',n:'Embaralhador',d:'Vença seus primeiros anagramas',i:'bolt'},{id:'w_hidden',n:'Decifrador',d:'Descubra a palavra oculta',i:'star'},{id:'w_fill',n:'Completa Tudo',d:'Vença o Complete a Palavra',i:'check'},{id:'w_flash',n:'Raio Mental',d:'Vença o Desafio Relâmpago',i:'bolt'},{id:'w_odd',n:'Detetive',d:'Vença a Palavra Intrusa',i:'target'},{id:'w_hang',n:'Salva-Balões',d:'Vença sua primeira Forca',i:'star'},{id:'w_mem',n:'Memória de Elefante',d:'Vença seu primeiro Jogo da Memória',i:'bulb'},{id:'w_link',n:'Conector',d:'Vença seu primeiro Liga Letras',i:'bolt'},
- ...[['quiz','Quiz'],['hidden','Palavra Oculta'],['ana','Anagramas'],['hunt','Caça-Palavras'],['fill','Complete a Palavra'],['flash','Relâmpago'],['odd','Palavra Intrusa'],['hang','Forca'],['mem','Memória'],['link','Liga Letras']].map(([g,n])=>({id:'d5_'+g,n:'Veterano · '+n,d:'Conclua 5 desafios de '+n,i:'trophy'}))];
+ {id:'w_hunt',n:'Olhos de Águia',d:'Vença seu primeiro caça-palavras',i:'target'},{id:'w_quiz',n:'Cabeça Pensante',d:'Vença seu primeiro quiz',i:'bulb'},{id:'w_ana',n:'Embaralhador',d:'Vença seus primeiros anagramas',i:'bolt'},{id:'w_hidden',n:'Decifrador',d:'Descubra a palavra oculta',i:'star'},{id:'w_fill',n:'Completa Tudo',d:'Vença o Complete a Palavra',i:'check'},{id:'w_flash',n:'Raio Mental',d:'Vença o Desafio Relâmpago',i:'bolt'},{id:'w_odd',n:'Detetive',d:'Vença a Palavra Intrusa',i:'target'},{id:'w_hang',n:'Salva-Balões',d:'Vença sua primeira Forca',i:'star'},{id:'w_mem',n:'Memória de Elefante',d:'Vença seu primeiro Jogo da Memória',i:'bulb'},{id:'w_link',n:'Conector',d:'Vença seu primeiro Liga Letras',i:'bolt'},{id:'w_maze',n:'Desbravador',d:'Saia do seu primeiro labirinto',i:'target'},
+ ...[['quiz','Quiz'],['hidden','Palavra Oculta'],['ana','Anagramas'],['hunt','Caça-Palavras'],['fill','Complete a Palavra'],['flash','Relâmpago'],['odd','Palavra Intrusa'],['hang','Forca'],['mem','Memória'],['link','Liga Letras'],['maze','Labirinto']].map(([g,n])=>({id:'d5_'+g,n:'Veterano · '+n,d:'Conclua 5 desafios de '+n,i:'trophy'}))];
 /* ---------- avatares e molduras (ilustrações originais) ---------- */
 const AVS={
  ini:{n:'Iniciais',p:0},
@@ -984,6 +988,29 @@ function timer(sec,onTick,onEnd){stopT();let t=sec;onTick(t);TM=setInterval(()=>
 function useHint(){if(S.hints>0){S.hints--;save();return true}if(S.coins>=10){S.coins-=10;save();toast('Dica comprada por 10 moedas','coin');return true}toast('Sem dicas nem moedas suficientes','bulb');return false}
 
 const ENGINES={
+maze(){const N=Math.min(15,6+G.lv),TT=Math.round(N*N*0.9)+20,W=10,cells=Array.from({length:N*N},()=>15),vis=new Uint8Array(N*N),D=[[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]];
+ {const st=[0];vis[0]=1;while(st.length){const c=st[st.length-1],x=c%N,y=c/N|0,nb=shuffle(D).filter(([dx,dy])=>{const nx=x+dx,ny=y+dy;return nx>=0&&ny>=0&&nx<N&&ny<N&&!vis[ny*N+nx]});if(!nb.length){st.pop();continue}const [dx,dy,b,ob]=nb[0],n=(y+dy)*N+x+dx;cells[c]&=~b;cells[n]&=~ob;vis[n]=1;st.push(n)}}
+ const deg=c=>[1,2,4,8].filter(b=>!(cells[c]&b)).length,dist=(()=>{const d=new Int32Array(N*N).fill(-1),q=[0];d[0]=0;while(q.length){const c=q.shift(),x=c%N,y=c/N|0;D.forEach(([dx,dy,b])=>{if(cells[c]&b)return;const n=(y+dy)*N+x+dx;if(d[n]<0){d[n]=d[c]+1;q.push(n)}})}return d})();
+ const exit=N*N-1,stars=new Set(shuffle([...Array(N*N).keys()].filter(c=>c&&c!==exit&&deg(c)===1&&dist[c]>N)).slice(0,3));let pos=0,got=0,ended=false,trail=new Set([0]),t0=TT;
+ stage.innerHTML=`<div class="timer">${ic('bolt')}<span id="tt"></span></div><div class="mzinfo"><span class="pill">${N}×${N}</span><span class="pill" id="mzs">⭐ 0/${stars.size}</span></div><div class="mz" id="mz"><svg viewBox="-1 -1 ${N*W+2} ${N*W+2}" id="mzsvg"></svg></div>
+ <div class="dpad"><button data-d="0" aria-label="Cima">▲</button><button data-d="3" aria-label="Esquerda">◀</button><button data-d="1" aria-label="Direita">▶</button><button data-d="2" aria-label="Baixo">▼</button></div><div class="fb small" id="fb">Deslize o dedo no labirinto, use as setas ou o teclado. Pegue as estrelas e chegue à bandeira!</div>`;
+ const walls=(()=>{let d='';for(let c=0;c<N*N;c++){const x=(c%N)*W,y=(c/N|0)*W;if(cells[c]&1)d+=`M${x} ${y}h${W}`;if(cells[c]&8)d+=`M${x} ${y}v${W}`;if((c%N)===N-1&&cells[c]&2)d+=`M${x+W} ${y}v${W}`;if((c/N|0)===N-1&&cells[c]&4)d+=`M${x} ${y+W}h${W}`}return d})();
+ const cx=c=>(c%N)*W+W/2,cy=c=>(c/N|0)*W+W/2;
+ const draw=()=>{$('#mzsvg').innerHTML=`<rect x="0" y="0" width="${N*W}" height="${N*W}" fill="var(--card)"/>${[...trail].map(c=>`<rect x="${(c%N)*W+1}" y="${(c/N|0)*W+1}" width="${W-2}" height="${W-2}" rx="2" fill="var(--soft)"/>`).join('')}
+  <text x="${cx(exit)}" y="${cy(exit)+3}" text-anchor="middle" font-size="8">🏁</text>${[...stars].map(c=>`<text x="${cx(c)}" y="${cy(c)+3}" text-anchor="middle" font-size="7">⭐</text>`).join('')}
+  <path d="${walls}" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="${cx(pos)}" cy="${cy(pos)}" r="${W*.32}" fill="var(--blue)" stroke="#fff" stroke-width="1.2" class="mzp"/>`;$('#mzs').textContent=`⭐ ${got}/${got+stars.size}`;setBar(Math.round((1-toExit[pos]/Math.max(1,toExit[0]))*100))};
+ const toExit=(()=>{const d=new Int32Array(N*N).fill(-1),q=[exit];d[exit]=0;while(q.length){const c=q.shift(),x=c%N,y=c/N|0;D.forEach(([dx,dy,b])=>{if(cells[c]&b)return;const n=(y+dy)*N+x+dx;if(d[n]<0){d[n]=d[c]+1;q.push(n)}})}return d})(),distTo=c=>Math.max(1,toExit[c]);
+ const step=dir=>{const [dx,dy,b]=D[dir];if(cells[pos]&b)return false;pos=(((pos/N|0)+dy)*N)+(pos%N)+dx;trail.add(pos);if(stars.has(pos)){stars.delete(pos);got++;snd('ok');floatTxt('+1 ⭐')}return true};
+ const move=dir=>{if(ended)return;let n=0;while(step(dir)){n++;if(pos===exit)break;const open=[0,1,2,3].filter(d=>!(cells[pos]&D[d][2]));if(open.length!==2||!open.includes(dir))break}if(!n){snd('no');return}draw();
+  if(pos===exit){ended=true;stopT();snd('ok');celebrate('Saída encontrada!');setTimeout(()=>finish(1+got,4,Math.max(0,t0),{win:true,stars:Math.min(3,1+got)}),1200)}};
+ const bd=$('#mz');let sx=0,sy=0,down=false;
+ bd.onpointerdown=e=>{down=true;sx=e.clientX;sy=e.clientY;try{bd.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
+ bd.onpointermove=e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)<24)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));sx=e.clientX;sy=e.clientY};
+ bd.onpointerup=bd.onpointercancel=()=>{down=false};
+ document.querySelector('.dpad').onclick=e=>{const b=e.target.closest('[data-d]');if(b)move(+b.dataset.d)};
+ document.onkeydown=e=>{const k={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3}[e.key];if(k!=null){e.preventDefault();move(k)}};
+ draw();timer(TT,t=>{t0=t;const e=$('#tt');if(e)e.textContent=t+' s'},()=>{if(ended)return;ended=true;snd('no');finish(got,4,0,{win:false})})},
+
 hang(){const words=pickNew('hang',HGPOOL,3,x=>x.w);let i=0,sc=0,reveals=3;
  const show=()=>{if(i>=3)return finish(sc,3,0,{win:sc>=2,stars:sc===3?3:sc===2?2:sc?1:0});const W=words[i];let lives=6,maxL=6,guess=new Set(),wrong=new Set(),elim=false,extra=false,over=false;setBar(i/3*100);
   stage.innerHTML=`<span class="pill">Palavra ${i+1}/3 · Categoria: ${esc(W.c)}</span><div class="balloons" id="bl"></div><div class="hw" id="hw"></div><div class="fb" id="fb"></div><div class="kb" id="kb"></div>
@@ -1046,7 +1073,7 @@ quiz(){const qs=pickNew('quiz',QPOOL,5,q=>q.id),log=[];let i=0,sc=0,carry=0,left
 ana(){const words=anaPick();let i=0,sc=0,bonus=0,carry=0;
  const show=()=>{if(i>=5)return finish(sc,5,bonus);const w=words[i];let sh;do{sh=shuffle([...w])}while(sh.join('')===w);let pos=Array(w.length).fill(null),solved=false;setBar(i/5*100);
   stage.innerHTML=`<span class="pill">Palavra ${i+1}/5 · ${w.length} letras</span><div class="timer">${ic('bolt')}<span id="tt"></span>${carry?`<span class="bonus">+${carry} s de bônus</span>`:''}</div><div class="slots" id="sl"></div><div class="pool" id="pl"></div><span class="small">Toque nas letras ou arraste para o espaço que quiser</span><div class="fb" id="fb"></div><ul class="ahl" id="ahl"></ul><div class="row2"><button class="btn ghost" id="clr">Limpar</button><button class="btn ghost" id="hint">${ic('bulb')} Dica (0/3)</button><button class="btn ghost" id="skip">Pular</button></div>`;
-  const tw=Math.max(26,Math.min(46,Math.floor((stage.clientWidth-(w.length-1)*6)/w.length)));$('#sl').style.setProperty('--tw',tw+'px');$('#pl').style.setProperty('--tw',tw+'px');
+  const tw=Math.max(22,Math.min(46,Math.floor((Math.min(stage.clientWidth,innerWidth-24)-28-(w.length-1)*5)/w.length)));$('#sl').style.setProperty('--tw',tw+'px');$('#pl').style.setProperty('--tw',tw+'px');
   const T=45+carry;let left=T;
   const draw=()=>{$('#sl').innerHTML=pos.map((pk,k)=>`<button class="tile ${pk!=null?'f '+(sh[pk]===w[k]?'ok':'bad'):''}" data-s="${k}">${pk!=null?sh[pk]:''}</button>`).join('');
    $('#pl').innerHTML=sh.map((c,k)=>`<button class="tile ${pos.includes(k)?'used':''}" data-p="${k}">${c}</button>`).join('');
