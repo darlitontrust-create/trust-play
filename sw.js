@@ -1,6 +1,6 @@
 /* Service worker do Trust Play: deixa o app instalável, abre rápido e funciona sem internet.
    Ao publicar uma versão nova, aumente o número em VERSION para os aparelhos baixarem a atualização. */
-const VERSION = 'trustplay-v9';
+const VERSION = 'trustplay-v10';
 const SHELL = [
   './',
   './index.html',
